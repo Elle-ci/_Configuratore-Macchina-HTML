@@ -1,0 +1,82 @@
+
+
+VEDI ANCHE SUGGERIMENTI DI COPILOT "Configuratore macchina - suggerimenti"
+
+Perchè se lo apro sul browser di un collega il catalogo e le configurazioni salvate non sono aggiornate?
+come si può fare?
+Si può caricare da excel all'avvio e salvare in chiusura automaticamente?
+oppure bisogna usare un'altra tecnologia?
+uso condiviso? file Json in rete nella stessa cartella del file html/Javascript??
+
+
+
+
+
+Sistemare il controllo "dipende da" / "richiede"
+es. se ho sia orientatore a rulli che orientatore pneumatico allora serve il nastro convogliatore
+nell'opzione nastro convogliatore metto
+
+dipende da: OR, PN (viene suggerito se c'è almeno una di queste opzioni)  ? (chiedere proposta a Claude)
+richiede: OR e PN può essere aggiunto solo se ci sono tutte queste opzioni
+
+
+1. su scheda dati configurazione aggiungi:
+Layout impianto (Standard o personalizzato)
+Tensione linea
+2. su scheda opzione metti Rf.OI in alto  sinistra di Numero opzione
+3 .Nel catalogo opzioni aggiungi l'indice di revisione dell'opzione e la funzione di revisione che aumenta l'indice e crea una copia modificabile dell'opzione
+4. Nel configuratore machina aggiungi la possibilità di vedere tutte le revisioni oppure l'ultima per ogni opzione
+5. Nel catalogo opzioni aggiungi il campo incompatibile con
+
+Se hai dubbi chiedi con questionario
+
+
+
+
+Scrivi nel file consegna.md a che punto siamo e poi dammi il prompt per ripartire dal punto dove eravamo arrivati
+Se hai dubbi chiedi con questionario
+
+
+Il filtro ultima revisione/tutte le revisioni non funziona
+L'esportazione pdf deve essere su foglio orizzonatale.
+nell' esportazione pdf permetti di selezionare se si vuole una colonna iniziale "presente si/no" spuntabile a mano con penna (per check manuale)
+
+se hai dubbi chiedi con questionario
+
+
+L'esportazione con check anche in excel
+su configuratore aggiungi funzione seleziona tutte/deseleziona tutte
+su configuratore aggiungi il campo codice UTM e descrizione UTM
+La stessa opzione può essere valida per più modelli quindi sposta l'opzione modelli validi da modello a scheda opzione (a sinistra di Rif.OI)
+
+
+
+Nelle esportazioni  pdf i dati generali della configurazione vanno sulla prima pagina in formato tabellare
+Nelle esportazione excel i dati generali vanno nel primo foglio e la lista opzioni nel secondo
+quando tutte le configurazioni sono chiuse il pulsante esporta effettua l'esportazione di tutte le configurazioni in un unico file (funzione backup e per passare tutti i dati ad un collega)
+
+se hai dubbi chiedi con questionario
+
+
+
+
+
+
+IDEE PER PROGETTI IA
+-SW project management semplificato per uso UTE
+-Preventivatore rapido (materiali da Listino.xls), database preventivi, generazione file txt, doc, excel del preventivo, importazione articoli da distinte
+-Gestione guasti (database con ricerca e statistiche, generazione mail, generazione scheda)
+-Scheda collaudo safety
+-Scheda collaudo macchina
+-Calcolatore X67
+-Calcolatore sovratemperatura quadro elettrico
+
+
+
+
+Configuratore UTM
+campo Mamoria tecnica per eventuali modifiche future
+Campo revisione per descrivere le revisione del gruppo (basta memoria tecnica?)
+campo gruppo per dividere in base al gruppo
+Esportazione Excel come matrix attuale
+

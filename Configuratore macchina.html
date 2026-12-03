@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuratore macchina · parte elettrica</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b2430;--mut:#667085;--bd:#d9dde3;--ac:#0b5fff;--acs:#e6eeff;--wr:#b45309;--wrb:#fff4e0;--zb:#f5f7fa;--sep:#c3cad4}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--tx:#e8ecf2;--mut:#9aa6b5;--bd:#2f3744;--ac:#6ea0ff;--acs:#1d2b49;--wr:#f5b04c;--wrb:#3a2d14;--zb:#212835;--sep:#454f60}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:14px 20px 0;background:var(--card);border-bottom:1px solid var(--bd)}
+h1{font-size:18px;margin:0 0 8px}
+.tabs button{border:0;background:none;padding:9px 14px;font:inherit;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{padding:16px 20px;max-width:1500px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}.w{grid-column:1/-1}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;width:100%}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:default;filter:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.it{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-bottom:1px solid var(--bd);cursor:pointer}
+.it.on{background:var(--acs)}.it input{width:auto;margin-top:3px}
+.sg{min-width:64px;font:600 12px ui-monospace,monospace;color:var(--ac)}
+.d{flex:1;display:flex;flex-direction:column}.d small{color:var(--mut)}
+mark{background:#ffe600;color:#000;border-radius:2px}
+.op{flex:none;min-width:44px;white-space:nowrap;text-align:right;color:var(--mut);font:12px ui-monospace,monospace}
+#ct td:nth-child(3){font-family:ui-monospace,monospace;white-space:nowrap}
+#cfg.ro #left,#cfg.ro #hd{display:none}#cfg.ro .cols{display:block}
+.okb{background:var(--acs);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px}
+#ct th,#ct td{padding:8px 10px;border-bottom:1px solid var(--sep);border-right:1px solid var(--bd)}
+#ct th:last-child,#ct td:last-child{border-right:0}
+#ct th{background:var(--card);border-bottom:2px solid var(--sep)}
+#ct tr:nth-child(odd):not(:first-child) td{background:var(--zb)}
+#ct .btn{padding:3px 8px}
+#list .it{padding:10px 10px;border-bottom:1px solid var(--sep)}
+#list .it:nth-child(even){background:var(--zb)}
+#list .it.on{background:var(--acs)}
+body.dense #ct th,body.dense #ct td{padding:2px 6px;font-size:12px}
+body.dense #ct .btn{padding:0 5px;font-size:12px}
+body.dense #list .it{padding:3px 8px;gap:6px;font-size:13px}
+body.dense .nt{font-size:11px}
+.dd{position:relative;display:inline-block}
+.ddm{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:240px;background:var(--card);border:1px solid var(--sep);border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ddm.l{left:0;right:auto}
+.ddm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:7px 10px;cursor:pointer}
+.ddm button:hover:not(:disabled){background:var(--acs)}
+.ddm button:disabled{opacity:.45;cursor:default}
+.ddm hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+#ot tr[data-r]:hover td{background:var(--acs)}
+.nt{flex:0 0 34%;color:var(--mut);font-size:12px}
+.nb{font-size:11px;color:var(--mut);border:1px solid var(--bd);border-radius:4px;padding:0 5px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-size:12px;white-space:nowrap}
+.wr{background:var(--wrb);color:var(--wr);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px}
+.mut{color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input[type=search],.bar select{width:auto;min-width:150px}
+dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);width:min(720px,94vw)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:8px;display:none;z-index:9}
+@media print{#side,header,#left,.noprint,#cat{display:none!important}body{background:#fff;color:#000}.cols{display:block}.card{border:0}}
+
+/* barra laterale */
+body{display:flex;min-height:100vh}
+#side{flex:0 0 220px;background:var(--card);border-right:1px solid var(--bd);padding:12px 8px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+#side .sh{display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:700}
+#side .sh .t{flex:1;line-height:1.2}
+#sc{background:none;border:0;cursor:pointer;font-size:16px;color:var(--mut)}
+.tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:10px;font:inherit;color:var(--tx);cursor:pointer}
+.tabs button:hover{background:var(--acs)}
+.tabs button.on{background:var(--acs);color:var(--ac);font-weight:600}
+.tabs .ic{width:20px;text-align:center}
+#side .sact{margin-top:auto;border-top:1px solid var(--bd);padding-top:10px}
+@media(max-width:760px){#side .sact{margin:0 0 0 auto;border-top:0;padding-top:0;display:flex}}
+#side.c{flex-basis:58px}#side.c .tx,#side.c .t{display:none}#side.c .sh{flex-direction:column}
+main{flex:1;min-width:0;max-width:none;margin:0;align-self:flex-start;padding:16px 20px}
+@media(max-width:760px){body{flex-direction:column}#side{flex:none;height:auto;position:static;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--bd)}}
+/* tabella opzioni del configuratore */
+#list th,#list td{padding:8px 10px;border-bottom:1px solid var(--sep);border-right:1px solid var(--bd);vertical-align:top}
+#list th:last-child,#list td:last-child{border-right:0}
+#list th{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:2px solid var(--sep)}
+#list tr:nth-child(odd):not(:first-child) td{background:var(--zb)}
+#list tr[data-id]{cursor:pointer}
+#list tr.on td{background:var(--acs)!important}
+#list td:nth-child(3){font-family:ui-monospace,monospace;white-space:nowrap}
+#list td:nth-child(6){min-width:200px}
+#list td:nth-child(7),#list td:nth-child(8){min-width:170px}
+body.dense #list th,body.dense #list td{padding:2px 6px;font-size:12px}
+.sgl{position:absolute;left:0;width:420px;max-width:80vw;top:100%;z-index:30;background:var(--card);border:1px solid var(--sep);border-radius:8px;max-height:220px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.sgl div{padding:6px 10px;cursor:pointer;color:var(--tx);font-size:13px}
+.sgl div:hover{background:var(--acs)}
+.sgl .dis{color:var(--mut);cursor:default}.sgl .dis:hover{background:none}
+#cfg.closed #lw{opacity:.55;pointer-events:none}
+#ct td:nth-child(8),#list td:nth-child(8){white-space:pre-line}
+@page{size:A4 landscape;margin:10mm}
+#chk{display:none}
+.rvl{background:var(--wrb);color:var(--wr);border-radius:6px;padding:3px 8px;margin:5px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rvl .btn{padding:1px 8px;font-size:12px}
+@media print{#toast{display:none!important}body.chk #cfg{display:none!important}body.chk #chk{display:block}body.chk main{padding:0}
+#chk,#chk *{color:#000!important;background:#fff!important}
+#chk h2{font-size:15pt;margin:0 0 3mm}#chk p{margin:1mm 0;font-size:10pt}
+#chk table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt}
+#chk thead{display:table-header-group}#chk tr{page-break-inside:avoid;break-inside:avoid}
+#chk th,#chk td{border:1px solid #000;padding:2mm 1.5mm;vertical-align:middle;text-align:left;overflow-wrap:anywhere}
+#chk th{font-size:9pt;border-bottom:2px solid #000;white-space:normal}
+#chk table.ck td{height:12mm}#chk table.ck td:nth-child(7),#chk table.ck td:nth-child(8),#chk table.ck td:nth-child(10),#chk table.ck td:nth-child(11){white-space:nowrap;font-size:9.5pt}#chk table.opl td{padding:1.8mm 1.5mm}#chk table.opl td:nth-child(9),#chk table.opl td:nth-child(10){white-space:nowrap;font-size:9.5pt}
+#chk .yn{white-space:nowrap;text-align:center}
+#chk .bx{display:inline-block;width:4.5mm;height:4.5mm;border:1.2px solid #000;vertical-align:middle;margin:0 1.2mm 0 3mm}
+#chk .cnt{margin-top:3mm}#chk h3{font-size:12pt;margin:0 0 3mm}#chk .pg2{break-before:page;page-break-before:always}
+#chk table.gen{width:160mm;table-layout:auto;margin-top:4mm;font-size:11pt}#chk table.gen th{font-size:11pt;padding:2.5mm 3mm;text-align:left}#chk table.gen td{padding:2.5mm 3mm;height:auto}#chk table.gen td:first-child{width:64mm;font-weight:600}}
+</style></head><body>
+<aside id="side"><div class="sh"><span style="font-size:20px">⚡</span><span class="t">Configuratore<br>macchina elettrica</span><button id="sc" title="Comprimi la barra">«</button></div>
+<nav class="tabs"><button class="on" data-t="cfg"><span class="ic">⚙</span><span class="tx">Configurazione macchina</span></button><button data-t="cat"><span class="ic">☰</span><span class="tx">Catalogo opzioni</span></button></nav>
+<nav class="tabs sact"><button id="bBkAll" title="Scarica un unico file con cataloghi e configurazioni salvate di tutti i modelli"><span class="ic">⤓</span><span class="tx">Backup completo</span></button><button id="mImpBk" title="Sostituisce tutti i dati (cataloghi e configurazioni salvate) con quelli di un file di backup"><span class="ic">⤒</span><span class="tx">Importa backup…</span></button></nav></aside>
+<main>
+<section id="cfg">
+<div class="cols">
+<div class="card" id="left"><div class="bar"><input type="search" id="q1" placeholder="Cerca opzione…"><select id="revv"><option value="last">Ultima revisione</option><option value="all">Tutte le revisioni</option></select><label><input type="checkbox" id="only" style="width:auto"> solo selezionate</label><div class="dd"><button class="btn" data-dd>Selezione ▾</button><div class="ddm l" hidden><button id="bSelV">Seleziona tutte (righe visibili)</button><button id="bDesV">Deseleziona tutte (righe visibili)</button><hr><button id="bSelA">Seleziona tutte le opzioni del catalogo</button><button id="bDesA">Deseleziona tutte le opzioni</button></div></div><button class="btn dens"></button></div><div class="tw" id="lw" style="max-height:72vh;overflow:auto"><table id="list"></table></div></div>
+<div class="card"><div id="ro" class="bar noprint" hidden style="background:var(--acs);border-radius:6px;padding:6px 10px"><span id="roT"></span><button class="btn" id="roEdit" style="margin-left:auto">Modifica</button><button class="btn" id="roClose">Chiudi</button></div><div class="bar noprint"><span id="cname" class="mut"></span>
+<button class="btn p" id="bSave" style="margin-left:auto">Salva</button><button class="btn" id="bClose">Chiudi</button>
+<div class="dd"><button class="btn" data-dd>Configurazione ▾</button><div class="ddm" hidden><button id="bNew">Nuova…</button><button id="bOpenD">Apri…</button><button id="mSaveAs">Salva con nome…</button><button id="mData">Dati configurazione…</button><button id="bEdit">Modifica</button><button id="bDel">Elimina…</button></div></div>
+<div class="dd"><button class="btn" id="bExp2" data-dd>Esporta ▾</button><div class="ddm" hidden><button id="bXlsx">Esporta in Excel (.xlsx)</button><button id="bCsv">Scarica CSV</button><button id="bPrint">Stampa / PDF</button><button id="bChk">Lista di controllo (PDF)</button><button id="bChkX">Lista di controllo (Excel)</button></div></div></div>
+<div id="out"></div></div>
+</div></section>
+<section id="cat" hidden>
+<div class="card"><div class="bar">
+<label class="f" style="flex-direction:row;align-items:center;gap:6px">Modello<select id="mod" style="width:auto;min-width:130px;font-weight:600"></select></label><div class="dd"><button class="btn" data-dd>Modello ▾</button><div class="ddm l" hidden><button id="mNew">Nuovo modello…</button><button id="mRen">Rinomina…</button><button id="mDel">Elimina…</button></div></div>
+<input type="search" id="q2" placeholder="Cerca nel catalogo…">
+<select id="fn"><option value="">Tutte le opzioni</option><option value="dn">Con distinta CE</option><option value="dnul">Con distinta UL</option><option value="dnt">Con distinta UNIV</option><option value="-">Senza distinta</option></select>
+<button class="btn p" id="bAdd">+ Nuova opzione</button>
+<div class="dd"><button class="btn" data-dd>Catalogo ▾</button><div class="ddm l" hidden><button id="bExp">Esporta catalogo del modello</button><button id="bImp">Importa catalogo nel modello</button><hr><button id="bExpAll">Esporta tutti i cataloghi</button><button id="bImpAll">Importa tutti i cataloghi…</button><hr><button id="bCad">Esporta sigle per CAD (.ubic)</button><hr><button id="bRst">Ripristina lista originale…</button></div></div><input type="file" id="fi" accept=".json" hidden><input type="file" id="fiAll" accept=".json" hidden>
+<button class="btn dens"></button><span class="mut" id="cn"></span></div>
+<div class="tw"><table id="ct"></table></div></div>
+</section><div id="chk"></div></main>
+<dialog id="dlg"><form id="df" class="g" onsubmit="return false"></form>
+<div class="bar" style="margin:12px 0 0"><button class="btn p" id="ok">Salva</button><button class="btn" id="no">Annulla</button></div></dialog>
+<dialog id="dopen" style="width:min(860px,96vw)"><h3 style="margin:0 0 10px">Apri configurazione</h3>
+<div class="bar"><input type="search" id="qo" placeholder="Cerca per nome…" style="max-width:300px"><span class="mut" id="on"></span></div>
+<div class="tw" style="max-height:55vh;overflow:auto"><table id="ot"></table></div>
+<div class="bar" style="margin:12px 0 0"><button class="btn" id="oClose">Chiudi</button></div></dialog>
+<dialog id="dimp"><h3 style="margin:0 0 10px">Importa cataloghi</h3><div class="tw"><table id="it"></table></div>
+<div class="bar" style="margin:12px 0 0"><button class="btn p" id="iOk">Importa</button><button class="btn" id="iNo">Annulla</button></div></dialog>
+<dialog id="dnew"><h3 id="dnT" style="margin:0 0 10px">Nuova configurazione</h3>
+<form id="dnf" class="g" onsubmit="return false">
+<label class="f">Modello<select id="nMod"></select></label>
+<label class="f">Matricola<input id="nMat"></label>
+<label class="f">Progetto (automatico)<input id="nProg" readonly title="01 + zeri + cifre della matricola, 10 caratteri"></label>
+<label class="f">Aggiornamento<input id="nDt" type="date"></label>
+<label class="f">Norma<select id="nNrm"><option value="CE">CE</option><option value="UL">UL</option></select></label>
+<label class="f">Codice xxxx distinta macchina<input id="nXx" maxlength="4" inputmode="numeric" placeholder="es. 0001"></label>
+<label class="f w">Nome cliente<input id="nCli"></label>
+<label class="f w">Sede sociale<input id="nSede"></label>
+<label class="f w">Destinazione<input id="nDest"></label>
+<label class="f" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:14px"><input type="checkbox" id="nRs" style="width:auto">Ricambi elettrici standard</label>
+<label class="f" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:14px"><input type="checkbox" id="nR4" style="width:auto">Ricambi elettrici 4000h</label>
+<label class="f">Lingua targhe<select id="nLg"><option>Italiano</option><option>Inglese</option><option>Francese</option><option>Spagnolo</option><option>Russo</option><option>Portoghese</option><option>Altro</option></select></label>
+<label class="f" id="nLgW" hidden>Specifica la lingua<input id="nLgO"></label>
+<label class="f">Layout impianto<select id="nLay"><option>Standard</option><option>Personalizzato</option></select></label>
+<label class="f">Tensione linea<select id="nTen"><option value="">—</option><option>230 V</option><option>400 V</option><option>415 V</option><option>440 V</option><option>460 V</option><option>480 V</option><option>Altro</option></select></label>
+<label class="f" id="nTeW" hidden>Specifica la tensione<input id="nTeO"></label>
+</form>
+<div class="bar" style="margin:12px 0 0"><button class="btn p" id="nOk">Crea</button><button class="btn" id="nNo">Annulla</button></div></dialog>
+<input type="file" id="fiBk" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<script id="seed" type="application/json">{"macchina":"SX1","opts":[{"id":"o1","sig":"ME","desc":"Materiale elettrico","as400":"MAT.ELETTRICO SX1 CE","note":"Materiale elettrico macchina base","dn":"N00020000010","req":"","dnul":"N00020000010_UL","dnt":"","opz":"00001","fixed":true},{"id":"o3","sig":"RE","desc":"Ricambi elettrici","as400":"RIC.ELETTRICI SX1 400V CE","note":"Ricambi elettrici standard","dn":"N00020000090","req":"","dnul":"","dnt":"","opz":"00002","fixed":false},{"id":"o4","sig":"SN","desc":"Scarico a nastro","as400":"MAT.EL.OPZ.SCARICO A NASTRO SX1","note":"","dn":"N00020010000","req":"","dnul":"N00020010000_UL","dnt":"","opz":"00003","fixed":false},{"id":"o6","sig":"EB","desc":"Espulsore bottiglia","as400":"MAT.EL.OPZ.ESPULSORE BOTT. SX1","note":"Su alcune macchine (es. Heineken) non c'è","dn":"","req":"","dnul":"","dnt":"N00020010010","opz":"00004","fixed":false},{"id":"o7","sig":"AM","desc":"Alimentazione maniglia","as400":"MAT.EL.OPZ.ALIM.MANIGL.SX1","note":"Materiale base per alimentazione maniglia (inserire sempre quando c'è l'alimentazione maniglia)","dn":"N00020010030","req":"","dnul":"","dnt":"","opz":"00005","fixed":false},{"id":"o8","sig":"RIB","desc":"Ribaltatore preforme","as400":"MAT.EL.OPZ.ALIM.RIB. SX1","note":"","dn":"N00020010040","req":"","dnul":"","dnt":"","opz":"00006","fixed":false},{"id":"o9","sig":"AVI","desc":"Aspirazione e ventilazione indipendenti","as400":"MAT.EL.OPZ.ASP E VENT.INDIPEND. SX1","note":"","dn":"N00020010050","req":"","dnul":"","dnt":"","opz":"00007","fixed":false},{"id":"o10","sig":"TS","desc":"Assistenza remota completa (ETH+3G+WIFI)","as400":"MAT.EL.OPZ.ASS.REM.ETH+3G+WIFI SX1","note":"Site manager (secomea)","dn":"","req":"","dnul":"","dnt":"N00020010060","opz":"00008","fixed":false},{"id":"o11","sig":"BB","desc":"Bottle in bottle","as400":"MAT.EL.OPZ.BOTTLE IN BOTTLE SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010070","opz":"00009","fixed":false},{"id":"o12","sig":"BPP","desc":"Braccio portante pannello operatore","as400":"MAT.EL.OPZ.BRACCIO PORTANTE PLC SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010080","opz":"00010","fixed":false},{"id":"o13","sig":"EVD","desc":"Elevatore doppia vasca","as400":"MAT.EL.OPZ.ELEV.DOPPIO SX1","note":"","dn":"N00020010090","req":"","dnul":"N00020010090_UL","dnt":"","opz":"00011","fixed":false},{"id":"o15","sig":"485CHILLER","desc":"Comunicazione RS485 con CHILLER","as400":"MAT.EL.OPZ.COM RS485 CHILLER SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010100","opz":"00012","fixed":false},{"id":"o16","sig":"CTF","desc":"Controllo temperatura forni","as400":"MAT.EL.OPZ.CONT.TEMP.FORNI SX1","note":"Pirometro aggiuntivo all'uscita del primo forno e del secondo forno (tot. 2 pirometri)","dn":"","req":"","dnul":"","dnt":"N00020010110","opz":"00013","fixed":false},{"id":"o17","sig":"CTIS","desc":"Controllo temperatura ingresso stampo","as400":"MAT.EL.OPZ.CONT.TEMP.ING.STAMPO SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010120","opz":"00014","fixed":false},{"id":"o18","sig":"CTP3P","desc":"Controllo temperatura preforma multiplo","as400":"MAT.EL.OPZ.CONT.TEMP.MULT. SX1","note":"Pirometro superiore, inferiore, interno. (tot. 3 pirometri)","dn":"","req":"","dnul":"","dnt":"N00020010130","opz":"00015","fixed":false},{"id":"o19","sig":"CTP","desc":"Controllo temperatura platorello","as400":"MAT.EL.OPZ.CONT.TEMP.PLAT. SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010140","opz":"00016","fixed":false},{"id":"o20","sig":"ESB","desc":"Estrattore bottiglia","as400":"MAT.EL.OPZ.ESTRATTORE BOTT. SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010150","opz":"00017","fixed":false},{"id":"o21","sig":"CONV","desc":"Convogliatore preforme","as400":"MAT.EL.OPZ.CONV.PREF. SX1","note":"Nastro di trasporto preforme dopo elevatore verso orientatore a rulli quando presente anche caricatore pneumatico.","dn":"N00020010160","req":"","dnul":"N00020010160_UL","dnt":"","opz":"00018","fixed":false},{"id":"o23","sig":"MM","desc":"Manipolatore maniglia","as400":"MAT.EL.OPZ.MAN.MANIGL.SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010170","opz":"00019","fixed":false},{"id":"o24","sig":"OR","desc":"Orientatore a rulli","as400":"MAT.EL.OPZ.OR.RULLI SX1","note":"","dn":"N00020010180","req":"","dnul":"N00020010180_UL","dnt":"","opz":"00020","fixed":false},{"id":"o26","sig":"OP","desc":"Orientatore pneumatico","as400":"MAT.EL.OPZ.ORIENT.PN SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010190","opz":"00021","fixed":false},{"id":"o27","sig":"PSB","desc":"Pre-soffiaggio","as400":"MAT.EL.OPZ.PRE-SOFF. SX1","note":"","dn":"N00020010200","req":"AP,BP","dnul":"N00020010200_UL","dnt":"","opz":"00022","fixed":false},{"id":"o29","sig":"RPP","desc":"Raffreddamento platorelli con valvola proporzionale","as400":"MAT.EL.OPZ.PROP.RAFF.PLATORELLI SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010210","opz":"00023","fixed":false},{"id":"o30","sig":"RF","desc":"Raffreddamento fondello","as400":"MAT.EL.OPZ.RAFF.FONDELLO SX1","note":"vedi HEINEKEN S0734 o vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010220","opz":"00024","fixed":false},{"id":"o31","sig":"ARSHP","desc":"Recupero aria ARSHP","as400":"MAT.EL.OPZ.RECUPERO ARIA ARSHP SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010230","opz":"00025","fixed":false},{"id":"o32","sig":"SSB","desc":"Scarico sotto baga","as400":"MAT.EL.OPZ.SCARICO SOTTO BAGA SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010240","opz":"00026","fixed":false},{"id":"o33","sig":"TAP","desc":"Trasduttore aria primaria","as400":"MAT.EL.OPZ.TRASD.ARIA PRIMARIA SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010250","opz":"00027","fixed":false},{"id":"o34","sig":"RPRP","desc":"Regolazione pressione automatica","as400":"MAT.EL.OPZ.REG.PRESS.AUTOM. SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010260","opz":"00028","fixed":false},{"id":"o35","sig":"UPS","desc":"UPS","as400":"MAT.EL. OPZIONE UPS SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010270","opz":"00029","fixed":false},{"id":"o36","sig":"AP","desc":"Acceleratore platorello","as400":"MAT.EL.OPZ.ACC.PLATORELLO SX1","note":"Sempre presente se è presente il PSB. Assieme all'acceleratore va sempre aggiunto il blocco platorelli","dn":"","req":"BP","dnul":"","dnt":"N00020010280","opz":"00030","fixed":false},{"id":"o37","sig":"APR","desc":"Alimentazione preforme","as400":"MAT.EL.OPZ.ALIM.PREFORME SX1","note":"Presente se esiste almeno un sistema di carico preforme","dn":"","req":"","dnul":"","dnt":"N00020010290","opz":"00031","fixed":false},{"id":"o38","sig":"BP","desc":"Blocco platorelli","as400":"MAT.EL.OPZ.BLOCCO PLATORELLI SX1","note":"Sempre presente se è presente il PSB. Va sempre aggiunto se si aggiunge l'acceleratore.","dn":"","req":"","dnul":"","dnt":"N00020010300","opz":"00032","fixed":false},{"id":"o39","sig":"EPA","desc":"Espulsore preforme ad aria","as400":"MAT.EL.OPZ.ESP.PREF.AD ARIA SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010310","opz":"00033","fixed":false},{"id":"o40","sig":"IM","desc":"Illuminazione macchina","as400":"MAT.EL.OPZ.ILL.MACCH. SX1","note":"","dn":"N00020010320","req":"","dnul":"N00020010320_UL","dnt":"","opz":"00034","fixed":false},{"id":"o42","sig":"PES","desc":"Pinza estrazione bottiglia scarta","as400":"MAT.EL.OPZ.PINZA BOTT.SCARTA SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010330","opz":"00035","fixed":false},{"id":"o43","sig":"-","desc":"Predisposizione alimentazione maniglia","as400":"MAT.EL.OPZ.PRED.ALIM.MANIGL.SX1","note":"","dn":"N00020010340","req":"","dnul":"","dnt":"","opz":"00036","fixed":false},{"id":"o44","sig":"-","desc":"Predisposizione manipolatore maniglia","as400":"MAT.EL.OPZ.PRED.MAN.MANIGL.SX1","note":"","dn":"","req":"","dnul":"","dnt":"N00020010350","opz":"00037","fixed":false},{"id":"o45","sig":"-","desc":"Predisposizione pre-soffiaggio","as400":"MAT.EL.OPZ.PRED.PRE-SOFF.SX1","note":"","dn":"N00020010360","req":"","dnul":"","dnt":"","opz":"00038","fixed":false},{"id":"o46","sig":"SS","desc":"Scarico scarti","as400":"MAT.EL.OPZ.SCARICO SCARTI SX1","note":"vedi KHS S0726","dn":"","req":"","dnul":"","dnt":"N00020010370","opz":"00039","fixed":false},{"id":"o47","sig":"VA","desc":"Ventilazione aggiuntiva","as400":"MAT.EL.OPZ.VENT.AGGIUNTIVA SX1","note":"vedi CARLSBERG S0467","dn":"N00020010390","req":"","dnul":"","dnt":"","opz":"00040","fixed":false},{"id":"o48","sig":"AMV","desc":"Alimentazione maniglia con vibratore lineare","as400":"MAT.EL.OPZ.ALIM.MANIGL.VIBRANTE SX1","note":"","dn":"N00020010400","req":"AM","dnul":"N00020010400_UL","dnt":"","opz":"00041","fixed":false},{"id":"o50","sig":"AMVP","desc":"Alimentazione maniglia con vibratore lineare UL","as400":"MAT.EL.P/ASS.OPZ.ALIM.MAN.VIBR.SX1","note":"","dn":"","req":"","dnul":"N00020010401_UL","dnt":"","opz":"00043","fixed":false},{"id":"o51","sig":"AX2X","desc":"Alimentatore X2X aggiuntivo","as400":"MAT.EL.OPZ.ALIM. X2X AGGIUNTIVO","note":"Inserire quando l'assorbimento sul BUS X2X supera quello erogabile dal modulo base","dn":"","req":"","dnul":"","dnt":"N00020010410","opz":"00044","fixed":false},{"id":"o52","sig":"IF","desc":"Interfaccia aggiuntiva","as400":"MAT.EL.OPZ.IF AGGIUNTIVA SX1","note":"vedi INBEV S0772","dn":"","req":"","dnul":"","dnt":"N00020010420","opz":"00045","fixed":false},{"id":"o53","sig":"MP","desc":"Motorizzazione pettine","as400":"MAT.EL. OPZ.MOTORIZZ.NE PETTINE SX1","note":"Motorizzazione pettine con motore brushless","dn":"","req":"","dnul":"","dnt":"","opz":"00046","fixed":false},{"id":"o54","sig":"PTF","desc":"Protezione termica forno","as400":"MAT.EL. OPZ.PROT.TERMICA FORNO SX1","note":"Protezione termica su piastra riflettente forni (per forni con piastra riflettente raffreddata ad acqua)","dn":"","req":"","dnul":"","dnt":"","opz":"00047","fixed":false},{"id":"o55","sig":"RAF","desc":"Raffreddamento forni","as400":"MAT.EL. OPZ.CONT.RAFF.FORNI SX1","note":"Raffreddamento forni con pompa di circolazione autonoma (per forni con piastra riflettente raffreddata ad acqua)","dn":"","req":"","dnul":"","dnt":"","opz":"00048","fixed":false},{"id":"o56","sig":"FP","desc":"Freno platorelli","as400":"MAT.EL.OPZ.CONTR.FRENO PLATORELLI SX1","note":"Controllo freno platorelli","dn":"","req":"","dnul":"","dnt":"","opz":"00049","fixed":false},{"id":"o57","sig":"CTI","desc":"Temperatura interna","as400":"MAT.EL.CONT.TEMP.INT. SX1","note":"Controllo della temperatura interna delle preforme","dn":"","req":"","dnul":"","dnt":"","opz":"00050","fixed":false},{"id":"o58","sig":"CSL","desc":"Controllo singola lampada","as400":"MAT.EL.CONT.SING.LAMPADA SX1","note":"Aggiunta di un armadio 2000x600x600","dn":"","req":"","dnul":"","dnt":"","opz":"00051","fixed":false},{"id":"o59","sig":"MIE","desc":"Materiale per interfacciamento esterno","as400":"MAT.EL. SEGN.ESTERNI","note":"Di default contiene la fotocellula di linea con i suoi accessori","dn":"","req":"","dnul":"","dnt":"","opz":"00052","fixed":false},{"id":"o60","sig":"","desc":"Sicurezza copertura parte superiore elevatore","as400":"MAT.EL.OPZ.COP.AGG.ELEV.SX1","note":"Micro di sicurezza copertura aggiunta su elevatore doppio verso caricatore pneumatico","dn":"","req":"","dnul":"","dnt":"","opz":"00053","fixed":false},{"id":"o61","sig":"","desc":"Controllo presenza preforma carico","as400":"MAT.EL.OPZ,CONT.PRES.PREF.CAR.SX1","note":"Controllo presenza preforma su platorello dopo carico preforme","dn":"","req":"","dnul":"","dnt":"","opz":"00054","fixed":false},{"id":"o62","sig":"RIP","desc":"Riscaldamento interno preforma","as400":"MAT.EL.RISC.PREFORMA SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00055","fixed":false},{"id":"o63","sig":"LA","desc":"Lubrificazione automatica","as400":"MAT.EL.OPZ.LUB.AUTOM.SX1","note":"Lubrificazione automatica con pompa pneumatica e doppio collettore","dn":"","req":"","dnul":"","dnt":"","opz":"00056","fixed":false},{"id":"o64","sig":"AMSARG","desc":"Alimentazione maniglia SARG","as400":"MAT.EL.OPZ.ALIM.MANIGL.SARG SX1","note":"","dn":"","req":"AM","dnul":"","dnt":"","opz":"00057","fixed":false},{"id":"o65","sig":"AI","desc":"Aspirazione indipendente","as400":"MAT.EL.OPZ.ASP.INDIPEND.SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00058","fixed":false},{"id":"o66","sig":"TS","desc":"Assistenza remota  (ETH+WIFI)","as400":"MAT.EL.OPZ.ASS.REM.ETH+WIFI SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00059","fixed":false},{"id":"o67","sig":"TS","desc":"Assistenza remota  (ETH+WIFI) CISCO","as400":"MAT.EL.OPZ.ASS.REM.CISCO ETH+WIFI SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00060","fixed":false},{"id":"o68","sig":"VI","desc":"Ventilazione indipendente","as400":"MAT.EL.OPZ.VENT.INDIPEND. SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00061","fixed":false},{"id":"o69","sig":"ASTARB","desc":"Asta raffreddamento bottiglia","as400":"MAT.EL.OPZ.ASTA RAFF.BOTTIGLIA SX1","note":"","dn":"","req":"","dnul":"","dnt":"","opz":"00062","fixed":false},{"id":"o70","sig":"","desc":"Fotocellule su pista tra orientatore rulli-pneumatico","as400":"MAT.EL.OPZ.PISTA AGG.OR.PN SX1","note":"vedi Resilux S0886","dn":"","req":"","dnul":"","dnt":"","opz":"00063","fixed":false},{"id":"o71","sig":"","desc":"Ionizzatore+lampada UVC","as400":"MAT.EL.OPZ.DEDUSTING SX1","note":"vedi Carlsberg (Olimpic) S0843","dn":"","req":"","dnul":"","dnt":"","opz":"00064","fixed":false},{"id":"o72","sig":"ACHILLER","desc":"Alimentazione chiller","as400":"MAT.EL.OPZ.ALIM.CHILLER SX1","note":"vedi Carlsberg (Olimpic) S0843","dn":"","req":"","dnul":"","dnt":"","opz":"00065","fixed":false},{"id":"o73","sig":"CCE","desc":"Controllo copertura elevatore","as400":"MAT.EL. OPZ.CONT.COP.ELEV. SX1","note":"vedi Carlsberg (Olimpic) S0843","dn":"","req":"","dnul":"","dnt":"","opz":"00066","fixed":false}]}</script>
+<script>
+const $=s=>document.querySelector(s),LS='cfg_elettrico_v1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hl=(v,q)=>{v=String(v==null?'':v);q=(q||'').trim();if(!q)return esc(v);const l=v.toLowerCase(),t=q.toLowerCase();let i=0,r='',j;while((j=l.indexOf(t,i))>=0){r+=esc(v.slice(i,j))+'<mark>'+esc(v.slice(j,j+t.length))+'</mark>';i=j+t.length}return r+esc(v.slice(i))};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const seed=JSON.parse($('#seed').textContent);
+const LS2='cfg_elettrico_v2';
+const newState=(name,opts)=>({opts:opts||[],saved:[],cur:{macchina:name,matricola:'',progetto:'',data:new Date().toISOString().slice(0,10),norma:'CE',xx:'',sel:[]}});
+let db=null;try{db=JSON.parse(localStorage.getItem(LS2))}catch(e){}
+if(!db||!db.models){
+  let old=null;try{old=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  const s=old&&old.opts&&old.cur?old:newState(seed.macchina,clone(seed.opts));
+  s.seeded=true;s.cur.macchina=seed.macchina;
+  db={active:seed.macchina,models:{[seed.macchina]:s}};
+}
+const MAP={};
+function mig(a){
+  a.forEach(o=>{delete o.orig;delete o.dm;delete o.notep;delete o.liv;delete o.ver});
+  if(!a.some(o=>'norma' in o))return a;
+  const pair={};
+  a.forEach(o=>{if(o.norma==='UL'&&o.sig&&o.sig!=='-'){const c=a.find(x=>x.norma==='CE'&&x.sig===o.sig);if(c)pair[o.id]=c}});
+  const out=[];
+  a.forEach(o=>{
+    if(pair[o.id])return;
+    const n=o.norma,d=o.dn||'';delete o.norma;
+    o.dn=n==='UL'||n==='T'?'':d;o.dnul=n==='UL'?d:'';o.dnt=n==='T'?d:'';
+    out.push(o)});
+  a.forEach(u=>{const c=pair[u.id];if(c){c.dnul=u.dn||'';MAP[u.id]=c.id}});
+  return out}
+function fixOpz(a){
+  a.forEach(o=>{if(o.opz==null&&'num' in o)o.opz=String(o.num||'');delete o.num});
+  const seen=new Set(),fam=new Map();let mx=Math.max(0,...a.map(o=>parseInt(o.opz,10)||0));
+  a.forEach(o=>{let v=String(o.opz==null?'':o.opz).trim();if(/^\\d+$/.test(v))v=v.padStart(5,'0');
+    const k=v.toLowerCase(),f=fam.get(k),isRev=f&&o.rev!==undefined&&f.rev!==undefined&&f.sig===o.sig;
+    if(!v||(seen.has(k)&&!isRev))v=String(++mx).padStart(5,'0');
+    o.opz=v;const k2=v.toLowerCase();if(!seen.has(k2)){seen.add(k2);fam.set(k2,o)}});
+  return a}
+const nextOpz=()=>String(Math.max(0,...st.opts.map(o=>parseInt(o.opz,10)||0))+1).padStart(5,'0');
+let renamed=0;
+Object.values(db.models).forEach(s=>{
+  s.opts=fixOpz(mig(s.opts));renamed+=uniqSig(s.opts);s.opts.forEach(o=>{o.note=(o.note||'').replace(/\r\n?/g,'\n')});
+  if(s.seeded)s.opts.forEach(o=>{if(o.fixed===undefined)o.fixed=o.sig==='ME'});
+  if(s.cur.norma==='T')s.cur.norma='CE';(s.saved||[]).forEach(x=>{if(x.cfg&&x.cfg.norma==='T')x.cfg.norma='CE'});
+  const rm=a=>[...new Set((a||[]).map(i=>MAP[i]||i))];
+  s.cur.sel=rm(s.cur.sel);(s.saved||[]).forEach(x=>{if(x.cfg)x.cfg.sel=rm(x.cfg.sel)})});
+expandMods();
+if(!db.models[db.active])db.active=Object.keys(db.models)[0];
+let st=db.models[db.active],cur=st.cur,view=null;
+const save=()=>{try{localStorage.setItem(LS2,JSON.stringify(db))}catch(e){}};
+const byId=i=>st.opts.find(o=>o.id===i);
+const NL={CE:'CE',UL:'UL',T:'universale'};
+const codeFor=(o,n)=>n==='UL'?(o.dnul||o.dnt||''):n==='T'?(o.dnt||''):(o.dn||o.dnt||'');
+const codeOf=o=>codeFor(o,cur.norma);
+const vis=o=>!!codeOf(o)||!(o.dn||o.dnul||o.dnt);
+const pe2For=(o,n)=>n==='UL'&&o.dnul&&o.as400?(/ CE$/.test(o.as400)?o.as400.replace(/ CE$/,' UL'):o.as400+' UL'):(o.as400||'');
+const pe2=o=>pe2For(o,cur.norma);
+const badge=o=>{const b=[o.dn&&'CE',o.dnul&&'UL',o.dnt&&'T'].filter(Boolean).join(' ');return b?'<span class="nb">'+b+'</span>':''};
+const grp=o=>o&&o.sig&&o.sig!=='-'?o.sig:null;
+const reqs=o=>(o.req||'').split(',').map(s=>s.trim()).filter(Boolean);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)}
+const stamp=()=>{const d=new Date(),q=n=>String(n).padStart(2,'0');return d.getFullYear()+q(d.getMonth()+1)+q(d.getDate())+'_'+q(d.getHours())+q(d.getMinutes())};
+const safe=s=>String(s).replace(/[^\w.-]+/g,'_');
+const revOf=o=>o.rev||0;
+const revTxt=o=>String(revOf(o)).padStart(2,'0');
+const latestOf=o=>st.opts.filter(x=>x.opz===o.opz).reduce((a,x)=>revOf(x)>revOf(a)?x:a,o);
+function allModels(c){return[c]}
+function catalogOf(m){const t=String(m).toLowerCase();return Object.keys(db.models).find(c=>allModels(c).some(x=>x.toLowerCase()===t))}
+const catTag=()=>safe(allModels(db.active).join('-'));
+function uniqSig(a){
+  const all=new Set(a.map(o=>(o.sig||'').trim().toLowerCase())),used=new Map();let n=0;
+  a.forEach(o=>{const s=(o.sig||'').trim();if(!s||s==='-')return;
+    const k=s.toLowerCase();
+    if(used.has(k)&&used.get(k)!==o.opz){let j=2;while(all.has((s+j).toLowerCase()))j++;o.sig=s+j;all.add(o.sig.toLowerCase());n++}
+    used.set(o.sig.toLowerCase(),o.opz)});
+  return n}
+function dl(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function fill(){}
+const KC=['oi','utm','dutm','desc','as400','note','dn','dnul','dnt','req','inc','fixed'];
+function newLid(){return'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const modsOf=o=>{if(!o.lid)return[db.active];const a=Object.keys(db.models).filter(c=>db.models[c].opts.some(x=>x.lid===o.lid));return a.includes(db.active)?[db.active,...a.filter(c=>c!==db.active)]:a};
+function expandMods(){
+  Object.keys(db.models).forEach(c=>{const S=db.models[c],ms=(S.mods||[]).map(x=>String(x).trim()).filter(x=>x&&x.toLowerCase()!==c.toLowerCase());
+    delete S.mods;if(!ms.length)return;
+    S.opts.forEach(o=>{if(!o.lid)o.lid=newLid()});
+    ms.forEach((m,j)=>{if(Object.keys(db.models).some(k=>k.toLowerCase()===m.toLowerCase()))return;
+      db.models[m]=newState(m,S.opts.map((o,i)=>Object.assign(clone(o),{id:'o'+Date.now()+'_'+j+'_'+i})))})})}
+const modsBlock=(id,o)=>{const sel=id?modsOf(o):[db.active];
+  return'<div class="f w"><span>Modelli validi</span><div style="display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--tx);font-size:14px">'+Object.keys(db.models).map(m=>'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="mods" value="'+esc(m)+'" style="width:auto"'+(sel.includes(m)?' checked':'')+'>'+esc(m)+'</label>').join('')+'</div></div>'};
+function delMsg(id){const o=byId(id),sh=o&&o.lid?modsOf(o).filter(c=>c!==db.active):[];
+  return sh.length?'Eliminare l’opzione solo dal catalogo «'+db.active+'»? Resta valida per: '+sh.join(', '):'Eliminare l’opzione dal catalogo?'}
+
+/* ---- configurazione ---- */
+function addSel(o){
+  if(!cur.sel.includes(o.id))cur.sel.push(o.id);
+  const g=grp(o);
+  if(g)cur.sel=cur.sel.filter(i=>i===o.id||grp(byId(i))!==g);
+  cur.sel=cur.sel.filter(i=>i===o.id||(byId(i)||{}).opz!==o.opz);
+  reqs(o).forEach(s=>{
+    if(!cur.sel.some(i=>(byId(i)||{}).sig===s)){
+      const r=st.opts.filter(x=>x.sig===s&&vis(x)).reduce((a,x)=>!a||revOf(x)>revOf(a)?x:a,null);
+      if(r){addSel(r);toast('Aggiunta anche '+s+' (richiesta da '+o.sig+')')}
+    }
+  });
+}
+function calc(){
+  cur.sel=cur.sel.filter(i=>byId(i));
+  const S=st.opts.filter(o=>cur.sel.includes(o.id));
+  const base=parseInt(cur.xx,10),code={};let k=0;
+  S.forEach(o=>{if(codeOf(o)){code[o.id]=isNaN(base)?'6P040000xxxx':'6P040000'+String(base+k).padStart(4,'0');k++}});
+  const dm=o=>code[o.id]||'';
+  const W=[];
+  S.forEach(o=>reqs(o).forEach(s=>{if(!S.some(x=>x.sig===s))W.push('«'+o.sig+'» richiede «'+s+'», non selezionata')}));
+  const nd=S.filter(o=>!codeOf(o));
+  if(nd.length)W.push(nd.length+' opzioni senza distinta '+NL[cur.norma]+' (da codificare): '+nd.map(o=>o.sig||o.desc).join(', '));
+  st.opts.filter(o=>o.fixed&&!vis(o)).forEach(o=>W.push('«'+(o.sig||o.desc)+'» è sempre presente ma non disponibile per la norma '+NL[cur.norma]));
+  const sg=o=>(o.sig||'').trim().toLowerCase(),inc=o=>(o.inc||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),pairs=new Set();
+  S.forEach(a=>S.forEach(b=>{if(a!==b&&inc(a).includes(sg(b))){const k=[a.id,b.id].sort().join('|');if(!pairs.has(k)){pairs.add(k);W.push('«'+a.sig+'» è incompatibile con «'+b.sig+'»')}}}));
+  return{S,dm,W};
+}
+function snap(c){
+  const S=st.opts.filter(o=>(c.sel||[]).includes(o.id)),base=parseInt(c.xx,10);let k=0;
+  const rows=S.map(o=>{const code=codeFor(o,c.norma);let dm='';
+    if(code){dm=isNaN(base)?'6P040000xxxx':'6P040000'+String(base+k).padStart(4,'0');k++}
+    return{id:o.id,sig:o.sig,opz:o.opz,desc:o.desc,pe2:pe2For(o,c.norma),note:o.note,oi:o.oi||'',utm:o.utm||'',dutm:o.dutm||'',rev:revTxt(o),code,dm}});
+  return{macchina:c.macchina,matricola:c.matricola,progetto:c.progetto,data:c.data,norma:c.norma,xx:c.xx,cliente:c.cliente||'',sede:c.sede||'',dest:c.dest||'',rsStd:c.rsStd===undefined?undefined:!!c.rsStd,rs4000:c.rs4000===undefined?undefined:!!c.rs4000,lingua:c.lingua,linguaAltro:c.linguaAltro||'',layout:c.layout,tensione:c.tensione,tensioneAltro:c.tensioneAltro||'',at:new Date().toISOString().slice(0,10),ts:new Date().toISOString(),rows}}
+const find=r=>st.opts.find(x=>x.id===r.id)||st.opts.find(x=>x.opz===r.opz&&(r.rev===undefined||revTxt(x)===r.rev))||st.opts.find(x=>x.opz===r.opz);
+function getOut(){
+  if(view){const f=view.f;return{ro:true,meta:f,rows:f.rows.map((r,i)=>Object.assign({},r,{stt:view.stt[i]})),W:[]}}
+  const{S,dm,W}=calc();
+  return{ro:false,meta:{macchina:cur.macchina,matricola:cur.matricola,progetto:cur.progetto,data:cur.data,norma:cur.norma,cliente:cur.cliente,sede:cur.sede,dest:cur.dest,rsStd:cur.rsStd,rs4000:cur.rs4000,lingua:cur.lingua,linguaAltro:cur.linguaAltro,layout:cur.layout,tensione:cur.tensione,tensioneAltro:cur.tensioneAltro},
+    rows:S.map(o=>({id:o.id,sig:o.sig,opz:o.opz,desc:o.desc,pe2:pe2(o),note:o.note,oi:o.oi||'',utm:o.utm||'',dutm:o.dutm||'',rev:revTxt(o),code:codeOf(o),dm:dm(o)})),W}}
+const sumStt=R=>{const a=R.filter(r=>r.stt==='non più in catalogo').length,b=R.filter(r=>r.stt&&r.stt!=='non più in catalogo').length;
+  return[a&&a+' non più in catalogo',b&&b+(b>1?' modificate':' modificata')+' dopo il salvataggio'].filter(Boolean).join(', ')};
+const yn=v=>v===undefined?'':(v?'Sì':'No');
+const tent=m=>m.tensione==='Altro'&&m.tensioneAltro?'Altro: '+m.tensioneAltro:(m.tensione||'');
+const lgt=m=>m.lingua==='Altro'&&m.linguaAltro?'Altro: '+m.linguaAltro:(m.lingua||'');
+function metaP(m){const a=[],b=[];
+  if(m.cliente)a.push('Cliente: '+m.cliente);if(m.sede)a.push('Sede sociale: '+m.sede);if(m.dest)a.push('Destinazione: '+m.dest);
+  if(m.rsStd!==undefined)b.push('Ricambi elettrici standard: '+yn(m.rsStd));if(m.rs4000!==undefined)b.push('Ricambi elettrici 4000h: '+yn(m.rs4000));if(m.lingua)b.push('Lingua targhe: '+lgt(m));if(m.layout)b.push('Layout impianto: '+m.layout);if(m.tensione)b.push('Tensione linea: '+tent(m));
+  return[a,b].filter(x=>x.length).map(x=>'<p class="mut" style="margin:4px 0">'+x.map(esc).join(' · ')+'</p>').join('')}
+function rOut(){
+  if(!view&&cur.open===false){$('#out').innerHTML='<p class="mut">Nessuna configurazione aperta.<br>Usa «Configurazione ▾» → «Nuova…» oppure «Apri…».</p>';return}
+  const g=getOut(),m=g.meta,R=g.rows;
+  $('#out').innerHTML='<p><b>'+esc(m.macchina)+'</b> · Matr. '+esc(m.matricola||'—')+' · Progetto '+esc(m.progetto||'—')+' · Norma '+NL[m.norma]+' · Agg. '+esc(m.data)+'</p>'+metaP(m)
+   +g.W.map(w=>'<div class="wr">⚠ '+esc(w)+'</div>').join('')
+   +(g.ro?(R.some(r=>r.stt)?'<div class="wr">⚠ '+esc(sumStt(R))+'</div>':'<div class="okb">✓ Tutte le opzioni coincidono con il catalogo attuale</div>'):'')
+   +(R.length?'<div class="tw"><table><tr><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta neutra</th><th>Distinta macchina</th>'+(g.ro?'<th>Catalogo</th>':'')+'</tr>'
+   +R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(g.ro?'<td>'+(r.stt?'<span style="color:var(--wr)">⚠ '+esc(r.stt)+'</span>':'✓')+'</td>':'')+'</tr>').join('')+'</table></div>':'<p class="mut">Nessuna opzione selezionata.</p>')
+   +'<p class="mut">'+R.length+(R.length===1?(g.ro?' opzione nella copia salvata':' opzione selezionata'):(g.ro?' opzioni nella copia salvata':' opzioni selezionate'))+'</p>';
+}
+function setRO(){
+  const closed=!view&&cur.open===false;
+  $('#cfg').classList.toggle('ro',!!view);$('#cfg').classList.toggle('closed',closed);$('#ro').hidden=!view;
+  ['#bSave','#mData'].forEach(s=>{$(s).disabled=!!view||closed});$('#mSaveAs').disabled=closed;
+  ['#bClose','#bXlsx','#bCsv','#bPrint','#bChk','#bChkX','#bSelV','#bDesV','#bSelA','#bDesA'].forEach(s=>{$(s).disabled=closed});
+  $('#bEdit').disabled=!view;
+  const nm=view?st.saved[view.i].name:cur.cname,has=!!view||!!(nm&&st.saved.some(s=>s.name===nm));
+  $('#bDel').disabled=!has;$('#cname').textContent=closed?'Nessuna configurazione aperta':(nm&&has?'«'+nm+'»'+(view?' · sola lettura':''):'Nuova configurazione (non salvata)');
+  if(view){const f=view.f,e=st.saved[view.i];
+    $('#roT').textContent='Sola lettura · «'+e.name+'» · '+(f.legacy?'copia creata il ':'salvata il ')+new Date(f.at).toLocaleDateString('it-IT')+(f.legacy?' (salvata prima del congelamento: può non coincidere con l’originale)':'')}}
+function openRO(i){
+  const e=st.saved[i];if(!e)return;
+  if($('#dopen').open)$('#dopen').close();
+  if(!e.frozen){e.frozen=snap(e.cfg);e.frozen.legacy=true;save()}
+  const f=e.frozen;
+  view={i,f,stt:f.rows.map(r=>{const o=find(r);if(!o)return'non più in catalogo';
+    const d=[];if(o.desc!==r.desc)d.push('descrizione');if(o.sig!==r.sig)d.push('sigla');if(o.opz!==r.opz)d.push('numero opz.');
+    if(codeFor(o,f.norma)!==r.code)d.push('distinta');if(pe2For(o,f.norma)!==r.pe2)d.push('PE2');if('oi' in r&&(o.oi||'')!==(r.oi||''))d.push('Rif.OI');if('utm' in r&&(o.utm||'')!==(r.utm||''))d.push('codice UTM');if('dutm' in r&&(o.dutm||'')!==(r.dutm||''))d.push('descrizione UTM');
+    let s=d.length?'modificata: '+d.join(', '):'';const nl=latestOf(o);if(nl!==o)s+=(s?' · ':'')+'nuova revisione disponibile: '+revTxt(nl);return s})};
+  setRO();rOut()}
+function editFrom(i){
+  const e=st.saved[i];if(!e)return;
+  if(!e.frozen){e.frozen=snap(e.cfg);e.frozen.legacy=true}
+  const f=e.frozen,miss=[],chg=[];
+  f.rows.forEach(r=>{const o=find(r);if(!o)miss.push(r.sig+' '+r.opz);else if(o.desc!==r.desc||codeFor(o,f.norma)!==r.code)chg.push(r.sig+' '+r.opz)});
+  const msg=[];
+  if(miss.length)msg.push('non più in catalogo, verranno rimosse: '+miss.join(', '));
+  if(chg.length)msg.push('modificate nel catalogo, userai i dati attuali: '+chg.join(', '));
+  if(msg.length&&!confirm('Modifica della configurazione «'+e.name+'»\n\nOpzioni '+msg.join('\n\nOpzioni ')+'\n\nContinuare?'))return;
+  Object.assign(cur,{matricola:f.matricola,progetto:f.progetto,data:f.data,norma:f.norma==='T'?'CE':f.norma,xx:f.xx,macchina:f.macchina||cur.macchina,cliente:f.cliente||'',sede:f.sede||'',dest:f.dest||'',rsStd:!!f.rsStd,rs4000:!!f.rs4000,lingua:f.lingua||'Italiano',linguaAltro:f.linguaAltro||'',layout:f.layout||'Standard',tensione:f.tensione||'',tensioneAltro:f.tensioneAltro||'',sel:f.rows.map(r=>find(r)).filter(Boolean).map(o=>o.id),cname:e.name,open:true});
+  if($('#dopen').open)$('#dopen').close();view=null;setRO();fill();save();rCfg();toast('Configurazione aperta in modifica')}
+let lastCfgL=[];
+function rCfg(){
+  if(applyFixed())save();
+  const q=$('#q1').value.toLowerCase(),only=$('#only').checked,lw=$('#lw'),sy=lw.scrollTop,sx=lw.scrollLeft;
+  const allRev=$('#revv').value==='all';
+  const prevOf=o=>allRev||latestOf(o)!==o?null:(cur.sel.map(byId).find(x=>x&&x.opz===o.opz&&x!==o)||null);
+  const shown=o=>allRev||latestOf(o)===o||(cur.sel.includes(o.id)&&!vis(latestOf(o)));
+  const L=st.opts.filter(o=>vis(o)&&shown(o)&&(!only||cur.sel.includes(o.id)||prevOf(o))&&[o.desc,o.sig,o.opz,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt].join(' ').toLowerCase().includes(q));
+  lastCfgL=L.map(o=>o.id);
+  $('#list').innerHTML='<tr><th></th><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
+   +(L.map(o=>{const on=cur.sel.includes(o.id),pv=prevOf(o);
+     return'<tr data-id="'+o.id+'"'+(on?' class="on"':'')+'><td><input type="checkbox" data-id="'+o.id+'"'+(on?' checked':'')+(o.fixed&&on?' disabled title="Sempre presente"':'')+'></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map((v,k)=>'<td>'+hl(v,q)+(k===3&&pv?'<div class="rvl">⚠ Selezionata la rev. '+revTxt(pv)+' <button class="btn" data-up="'+o.id+'">Passa alla rev. '+revTxt(o)+'</button></div>':'')+'</td>').join('')+'</tr>'}).join('')
+   ||'<tr><td colspan="12" class="mut">Nessuna opzione.</td></tr>');
+  lw.scrollTop=sy;lw.scrollLeft=sx;
+  rOut();
+}
+$('#list').onchange=e=>{const o=byId(e.target.dataset.id);if(!o)return;
+  if(!e.target.checked&&o.fixed&&vis(o)){toast('«'+o.sig+'» deve essere sempre presente');rCfg();return}
+  if(e.target.checked)addSel(o);else cur.sel=cur.sel.filter(i=>i!==o.id);
+  save();rCfg()};
+function selAll(scope,on){
+  if(view||cur.open===false)return;
+  const pool=scope==='all'?st.opts.filter(vis):lastCfgL.map(byId).filter(Boolean);
+  if(on){
+    const best=new Map();pool.forEach(o=>{const b=best.get(o.opz);if(!b||revOf(o)>revOf(b))best.set(o.opz,o)});
+    let n=0;best.forEach(o=>{if(!cur.sel.some(i=>(byId(i)||{}).opz===o.opz)){addSel(o);n++}});
+    toast(n?'Selezionate '+n+' opzioni':'Nessuna nuova opzione da selezionare')}
+  else{
+    const rm=new Set(pool.map(o=>o.id)),n0=cur.sel.length;
+    cur.sel=cur.sel.filter(i=>!rm.has(i)||(byId(i)&&byId(i).fixed&&vis(byId(i))));
+    toast('Deselezionate '+(n0-cur.sel.length)+' opzioni (le «sempre presenti» restano)')}
+  save();rCfg()}
+$('#bSelV').onclick=()=>selAll('vis',true);$('#bDesV').onclick=()=>selAll('vis',false);
+$('#bSelA').onclick=()=>selAll('all',true);$('#bDesA').onclick=()=>selAll('all',false);
+$('#q1').oninput=$('#only').onchange=rCfg;
+try{$('#revv').value=localStorage.getItem('cfg_revv')==='all'?'all':'last'}catch(e){}
+$('#revv').onchange=()=>{try{localStorage.setItem('cfg_revv',$('#revv').value)}catch(e){}rCfg()};
+$('#list').onclick=e=>{
+  const ub=e.target.closest('button[data-up]');
+  if(ub){const nw=byId(ub.dataset.up);if(nw){addSel(nw);save();rCfg();toast('Passata alla rev. '+revTxt(nw)+' di '+(nw.sig||nw.opz))}return}
+  const tr=e.target.closest('tr[data-id]');if(!tr||e.target.matches('input'))return;tr.querySelector('input').click()};
+const prog=m=>{const d=String(m||'').replace(/\D/g,'');return d&&d.length<=8?'01'+d.padStart(8,'0'):''};
+$('#nMat').oninput=()=>{$('#nProg').value=prog($('#nMat').value)};
+let nMode='new';
+function openNew(mode){
+  nMode=mode;
+  $('#dnT').textContent=mode==='new'?'Nuova configurazione':'Dati configurazione';
+  $('#nOk').textContent=mode==='new'?'Crea':'Applica';
+  const sel=mode==='new'?(cur.macchina||db.active):cur.macchina;
+  $('#nMod').innerHTML=Object.keys(db.models).flatMap(c=>allModels(c)).map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('');
+  $('#nMod').disabled=mode!=='new';
+  const c=mode==='new'?{matricola:'',progetto:'',data:new Date().toISOString().slice(0,10),norma:cur.norma,xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:''}:cur;
+  $('#nMat').value=c.matricola;$('#nProg').value=prog(c.matricola)||c.progetto||'';$('#nDt').value=c.data;$('#nNrm').value=c.norma;$('#nXx').value=c.xx;
+  $('#nCli').value=c.cliente||'';$('#nSede').value=c.sede||'';$('#nDest').value=c.dest||'';
+  $('#nRs').checked=!!c.rsStd;$('#nR4').checked=!!c.rs4000;$('#nLg').value=c.lingua||'Italiano';$('#nLgO').value=c.linguaAltro||'';
+  $('#nLgW').hidden=$('#nLg').value!=='Altro';
+  $('#nLay').value=c.layout||'Standard';$('#nTen').value=c.tensione||'';$('#nTeO').value=c.tensioneAltro||'';$('#nTeW').hidden=$('#nTen').value!=='Altro';
+  $('#dnew').showModal()}
+$('#nTen').onchange=()=>{$('#nTeW').hidden=$('#nTen').value!=='Altro'};
+$('#nLg').onchange=()=>{$('#nLgW').hidden=$('#nLg').value!=='Altro'};
+$('#bNew').onclick=()=>openNew('new');
+$('#mData').onclick=()=>{if(!view)openNew('edit')};
+$('#nNo').onclick=()=>$('#dnew').close();
+$('#nOk').onclick=()=>{
+  const d={matricola:$('#nMat').value.trim(),progetto:prog($('#nMat').value),data:$('#nDt').value||new Date().toISOString().slice(0,10),norma:$('#nNrm').value,xx:$('#nXx').value.trim(),
+    cliente:$('#nCli').value.trim(),sede:$('#nSede').value.trim(),dest:$('#nDest').value.trim(),rsStd:$('#nRs').checked,rs4000:$('#nR4').checked,
+    lingua:$('#nLg').value,linguaAltro:$('#nLg').value==='Altro'?$('#nLgO').value.trim():'',
+    layout:$('#nLay').value,tensione:$('#nTen').value,tensioneAltro:$('#nTen').value==='Altro'?$('#nTeO').value.trim():''};
+  if(d.matricola.replace(/\D/g,'').length>8){toast('La matricola può avere al massimo 8 cifre');return}
+  if(d.xx&&!/^\d{1,4}$/.test(d.xx)){toast('Il codice xxxx deve avere da 1 a 4 cifre');return}
+  if(d.xx)d.xx=d.xx.padStart(4,'0');
+  if(nMode==='new'){
+    const mod=$('#nMod').value,cat=catalogOf(mod)||db.active;if(cat!==db.active)useModel(cat);
+    Object.assign(cur,d,{macchina:mod,sel:[],cname:null,open:true});view=null;setRO();save();rCfg()}
+  else{
+    const n0=cur.sel.length;Object.assign(cur,d);cur.sel=cur.sel.filter(i=>vis(byId(i)||{}));
+    if(n0>cur.sel.length)toast((n0-cur.sel.length)+' opzioni non disponibili per la norma '+NL[cur.norma]+' rimosse');
+    save();rCfg()}
+  $('#dnew').close()};
+function rSaved(){if($('#dopen').open)rOpen()}
+function saveAs(name){
+  const e={name,cfg:clone(cur),frozen:snap(cur)},i=st.saved.findIndex(s=>s.name===name);
+  if(i<0)st.saved.push(e);else st.saved[i]=e;
+  cur.cname=name;save();setRO();rSaved();toast('Salvata: '+name)}
+const defName=()=>cur.cname||(cur.matricola+(cur.progetto?' – '+cur.progetto:'')).trim()||'Config '+cur.data;
+$('#bSave').onclick=()=>saveAs(defName());
+$('#mSaveAs').onclick=()=>{
+  const src=view?st.saved[view.i]:null;
+  const n=(prompt('Salva con nome:',view?src.name+' (copia)':defName())||'').trim().slice(0,60);if(!n)return;
+  if(view){
+    if(n===src.name){toast('Scegli un nome diverso dall’originale');return}
+    const i=st.saved.findIndex(s=>s.name===n);
+    if(i>=0&&!confirm('Esiste già una configurazione «'+n+'». Sostituirla?'))return;
+    const e={name:n,cfg:clone(src.cfg),frozen:clone(src.frozen)};
+    if(i<0){st.saved.push(e);view.i=st.saved.length-1}else{st.saved[i]=e;view.i=i}
+    view.f=e.frozen;save();setRO();rOut();rSaved();toast('Copia salvata: '+n);return}
+  if(st.saved.some(s=>s.name===n)&&n!==cur.cname&&!confirm('Esiste già una configurazione «'+n+'». Sostituirla?'))return;
+  saveAs(n)};
+$('#bEdit').onclick=()=>{if(view)editFrom(view.i)};
+$('#roEdit').onclick=()=>{if(view)editFrom(view.i)};
+const sigOf=c=>JSON.stringify([c.macchina||'',c.matricola||'',c.progetto||'',c.data||'',c.norma||'',c.xx||'',c.cliente||'',c.sede||'',c.dest||'',!!c.rsStd,!!c.rs4000,c.lingua||'',c.linguaAltro||'',c.layout||'',c.tensione||'',c.tensioneAltro||'',[...(c.sel||[])].sort()]);
+function dirty(){
+  const e=cur.cname&&st.saved.find(s=>s.name===cur.cname);
+  if(e)return sigOf(e.cfg)!==sigOf(cur);
+  return cur.open!==false&&cur.sel.some(i=>!(byId(i)||{}).fixed)}
+function closeCfg(){
+  if(dirty()&&!confirm('La configurazione ha modifiche non salvate. Chiudere comunque?'))return;
+  view=null;Object.assign(cur,{matricola:'',progetto:'',xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:'',sel:[],cname:null,open:false});
+  setRO();save();rCfg()}
+function applyFixed(){
+  if(view||cur.open===false)return false;let ch=false;
+  st.opts.forEach(o=>{if(o.fixed&&vis(o)&&latestOf(o)===o&&!cur.sel.some(i=>(byId(i)||{}).opz===o.opz)){addSel(o);ch=true}});
+  return ch}
+function backupAll(){
+  const modelli={};let ns=0;
+  Object.keys(db.models).forEach(k=>{const S=db.models[k];modelli[k]={opts:S.opts,saved:S.saved||[],seeded:!!S.seeded};ns+=(S.saved||[]).length});
+  dl('BackupConfiguratore_'+stamp()+'.json',JSON.stringify({tipo:'backup',versione:1,creato:new Date().toISOString(),attivo:db.active,modelli},null,1),'application/json');
+  toast('Backup scaricato: '+Object.keys(modelli).length+' modelli, '+ns+' configurazioni salvate')}
+$('#bBkAll').onclick=backupAll;
+$('#mImpBk').onclick=()=>$('#fiBk').click();
+$('#fiBk').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(j.tipo!=='backup'||!j.modelli||typeof j.modelli!=='object')throw 0;
+    const names=Object.keys(j.modelli).filter(k=>j.modelli[k]&&Array.isArray(j.modelli[k].opts));if(!names.length)throw 0;
+    const ns=names.reduce((a,k)=>a+(Array.isArray(j.modelli[k].saved)?j.modelli[k].saved.length:0),0);
+    if(!confirm('Sostituire TUTTI i dati del configuratore (cataloghi e configurazioni salvate) con questo backup'+(j.creato?' del '+new Date(j.creato).toLocaleString('it-IT'):'')+'?\n\nContiene '+names.length+' modelli e '+ns+' configurazioni salvate.\nI dati attuali andranno persi.'))return;
+    const m={};
+    names.forEach(k=>{const x=j.modelli[k],s=newState(k,fixOpz(mig(x.opts.map(o=>Object.assign({},o)))));
+      s.saved=Array.isArray(x.saved)?x.saved:[];if(x.seeded)s.seeded=true;s.cur.open=false;m[k]=s});
+    db.models=m;db.active=m[j.attivo]?j.attivo:names[0];view=null;expandMods();
+    useModel(db.active);toast('Backup importato: '+names.length+' modelli, '+ns+' configurazioni salvate')}catch(x){toast('File di backup non valido')}};
+  r.readAsText(f);e.target.value=''};
+$('#bClose').onclick=closeCfg;
+$('#roClose').onclick=closeCfg;
+function delSaved(i,mod){
+  mod=mod||db.active;const S=db.models[mod],e=S&&S.saved[i];
+  if(!e||!confirm('Eliminare la configurazione «'+e.name+'» ('+mod+')?'))return;
+  S.saved.splice(i,1);
+  if(S.cur.cname===e.name)S.cur.cname=null;
+  if(mod===db.active&&view){if(view.i===i)view=null;else if(view.i>i)view.i--}
+  save();setRO();rSaved();rCfg()}
+$('#bDel').onclick=()=>{const i=view?view.i:st.saved.findIndex(s=>s.name===cur.cname);
+  if(i<0){toast('Nessuna configurazione salvata aperta');return}delSaved(i)};
+function rOpen(){
+  const q=$('#qo').value.toLowerCase(),L=[];
+  Object.keys(db.models).forEach(m=>db.models[m].saved.forEach((e,i)=>{if((e.name+' '+m+' '+((e.frozen||e.cfg).macchina||'')).toLowerCase().includes(q))L.push({m,e,i})}));
+  L.sort((a,b)=>((b.e.frozen&&b.e.frozen.ts)||'').localeCompare((a.e.frozen&&a.e.frozen.ts)||''));
+  $('#ot').innerHTML='<tr><th>Modello</th><th>Nome</th><th>Salvata il</th><th>Norma</th><th>Opzioni</th><th></th></tr>'
+   +(L.map(({m,e,i})=>{const f=e.frozen,c=f||e.cfg,k='data-k="'+esc(m)+'" ';
+     return'<tr data-r="'+i+'" '+k+'style="cursor:pointer"><td>'+hl(c.macchina||m,q)+'</td><td><b>'+hl(e.name,q)+'</b></td><td>'+(f?new Date(f.at).toLocaleDateString('it-IT'):'<span class="mut">copia da creare</span>')+'</td><td>'+NL[c.norma]+'</td><td>'+(f?f.rows.length:(c.sel||[]).length)+'</td><td style="white-space:nowrap"><button class="btn" '+k+'data-o="'+i+'">Apri</button> <button class="btn" '+k+'data-m="'+i+'">Apri in modifica</button> <button class="btn" '+k+'data-x="'+i+'" title="Elimina">🗑</button></td></tr>'}).join('')
+   ||'<tr><td colspan="6" class="mut">Nessuna configurazione salvata.</td></tr>');
+  $('#on').textContent=L.length+' configurazioni'}
+const goto=(m,fn)=>{if(m!==db.active)useModel(m);fn()};
+$('#qo').oninput=rOpen;
+$('#ot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,m=d.k;
+  if(d.o!=null)goto(m,()=>openRO(+d.o));else if(d.m!=null)goto(m,()=>editFrom(+d.m));else if(d.x!=null)delSaved(+d.x,m)};
+$('#ot').ondblclick=e=>{const tr=e.target.closest('tr[data-r]');if(tr&&!e.target.closest('button'))goto(tr.dataset.k,()=>openRO(+tr.dataset.r))};
+$('#oClose').onclick=()=>$('#dopen').close();
+$('#bOpenD').onclick=()=>{$('#qo').value='';rOpen();$('#dopen').showModal()};
+const COLS=['N. riga','N. opzione','Sigla opz.','Rev.','Descrizione','Descrizione PE2','Note opzione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'];
+function rows(){const g=getOut(),m=g.meta;
+  return[['LISTA OPZIONI ELETTRICHE'],['Macchina:',m.macchina],['Matricola:',m.matricola],['Progetto:',m.progetto],['Aggiornamento:',m.data],['Norma:',NL[m.norma]],
+  ['Cliente:',m.cliente],['Sede sociale:',m.sede],['Destinazione:',m.dest],['Ricambi elettrici standard:',yn(m.rsStd)],['Ricambi elettrici 4000h:',yn(m.rs4000)],['Lingua targhe:',lgt(m)],['Layout impianto:',m.layout],['Tensione linea:',tent(m)],[],COLS,
+  ...g.rows.map((r,i)=>[i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm])]}
+$('#bCsv').onclick=()=>{
+  const t=rows().map(r=>r.map(c=>{if(c&&c.t!==undefined)return'="'+c.t+'"';c=String(c==null?'':c);return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
+  dl((getOut().meta.macchina+'_'+(getOut().meta.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.csv','\ufeff'+t,'text/csv;charset=utf-8')};
+function crc32(b){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  files.forEach(([n,s])=>{const nb=enc.encode(n),d=enc.encode(s),c=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,c,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+d.length});
+  let cl=0;cd.forEach(x=>{cl+=x.length});
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsxBlob(R,o){
+  o=Object.assign({hdr:7,W:[8,12,12,7,42,36,40,16,16,30,20,20],name:'Configurazione',c0:true},o||{});
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const L=i=>String.fromCharCode(65+i);
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const build=(R,o)=>{const hdr=o.hdr,nC=R[hdr].length,last=R.length,W=o.W;
+  let sd='';
+  R.forEach((r,ri)=>{
+    if(!r.length){sd+='<row r="'+(ri+1)+'"/>';return}
+    let cs='';
+    r.forEach((v,ci)=>{
+      const ref=L(ci)+(ri+1),s=ri===hdr?3:ri>hdr?(ci===0&&o.c0?5:4):ri===0?1:ri<hdr-1?(ci===0?2:0):0,t=v&&v.t!==undefined?v.t:v;
+      if(t==null||t==='')cs+=s?'<c r="'+ref+'" s="'+s+'"/>':'';
+      else if(typeof t==='number')cs+='<c r="'+ref+'" s="'+s+'"><v>'+t+'</v></c>';
+      else cs+='<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+X(t)+'</t></is></c>'});
+    sd+='<row r="'+(ri+1)+'"'+(o.ht&&ri>hdr?' ht="'+o.ht+'" customHeight="1"':'')+'>'+cs+'</row>'});
+  return HD+'<worksheet xmlns="'+NS+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'
+   +W.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sd+'</sheetData>'
+   +(last>hdr+1&&!o.nf?'<autoFilter ref="A'+(hdr+1)+':'+L(nC-1)+last+'"/>':'')
+   +(o.dv&&last>hdr+1?'<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="A'+(hdr+2)+':A'+last+'"><formula1>"Sì,No"</formula1></dataValidation></dataValidations>':'')
+   +'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'};
+  const sheet=build(R,o);
+  const styles=HD+'<styleSheet xmlns="'+NS+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+   +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill></fills>'
+   +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders>'
+   +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'
+   +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+   +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+   +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+   +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+   +'<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+   +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
+   +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const ct=HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+(o.G?'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':'')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const PR='http://schemas.openxmlformats.org/package/2006/relationships';
+  const G=o.G,nm=(G?[G.name]:[]).concat([o.name]),sh=(G?[build(G.R,G.o)]:[]).concat([sheet]);
+  return zip([
+    ['[Content_Types].xml',ct],
+    ['_rels/.rels',HD+'<Relationships xmlns="'+PR+'"><Relationship Id="rId1" Type="'+RN+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',HD+'<workbook xmlns="'+NS+'" xmlns:r="'+RN+'"><sheets>'+nm.map((n,i)=>'<sheet name="'+n+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',HD+'<Relationships xmlns="'+PR+'">'+nm.map((n,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RN+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(nm.length+1)+'" Type="'+RN+'/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',styles]].concat(sh.map((x,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',x])))}
+const utf16=s=>{const u=new Uint8Array(2+s.length*2);u[0]=0xFF;u[1]=0xFE;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);u[2+2*i]=c&255;u[3+2*i]=c>>8}return u};
+$('#bCad').onclick=()=>{
+  const cl=s=>String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/;/g,',').trim();
+  const L=st.opts.filter(o=>o.sig&&o.sig!=='-'&&latestOf(o)===o).sort((a,b)=>{const x=a.sig.toUpperCase(),y=b.sig.toUpperCase();return x<y?-1:x>y?1:0});
+  if(!L.length){toast('Nessuna sigla da esportare');return}
+  dl('Sigle'+catTag()+'_'+stamp()+'.ubic',utf16(L.map(o=>'U;+'+cl(o.sig)+';'+cl(o.desc).toUpperCase()+';;;;-1;;1;0\r\n').join('')),'application/octet-stream')};
+$('#bXlsx').onclick=()=>{const m=getOut().meta,R=rows();
+  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.xlsx',xlsxBlob(R,{hdr:R.findIndex(r=>r[0]==='N. riga')}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+$('#bPrint').onclick=()=>{const g=getOut();printDoc(pg1(g,'Configurazione')+(g.rows.length?'<div class="pg2">'+opHtml(g)+'</div>':''))};
+function genData(m){return[['Modello',m.macchina||''],['Matricola',m.matricola||''],['Progetto',m.progetto||''],['Aggiornamento',m.data||''],['Norma',NL[m.norma]||''],['Nome cliente',m.cliente||''],['Sede sociale',m.sede||''],['Destinazione',m.dest||''],['Ricambi elettrici standard',yn(m.rsStd)],['Ricambi elettrici 4000h',yn(m.rs4000)],['Lingua targhe',lgt(m)],['Layout impianto',m.layout||''],['Tensione linea',tent(m)]].map(([k,v])=>[k,String(v==null?'':v)])}
+function pg1(g,title){const m=g.meta;
+  return'<h2>'+title+' · '+esc(m.macchina)+'</h2><table class="gen"><tr><th colspan="2">Dati generali della configurazione</th></tr>'+genData(m).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>'
+   +'<p class="cnt">Opzioni selezionate: '+g.rows.length+'</p>'+g.W.map(w=>'<p>⚠ '+esc(w)+'</p>').join('')+(g.ro&&g.rows.some(r=>r.stt)?'<p>⚠ '+esc(sumStt(g.rows))+'</p>':'')}
+function opHtml(g){const m=g.meta,R=g.rows,ro=g.ro,
+  w=['13mm','17mm','22mm','12mm','','22mm','21mm','32mm','29mm','29mm'].concat(ro?['38mm']:[]),
+  b=['N. riga','N. opz.','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'].concat(ro?['Catalogo']:[]);
+  return'<h3>Lista opzioni · '+esc(m.macchina)+' · Matr. '+esc(m.matricola||'—')+' · Progetto '+esc(m.progetto||'—')+'</h3><table class="opl"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
+   +R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(ro?'<td>'+(r.stt?'⚠ '+esc(r.stt):'✓')+'</td>':'')+'</tr>').join('')+'</tbody></table>'}
+function printDoc(html){$('#chk').innerHTML=html;document.body.classList.add('chk');
+  const done=()=>{document.body.classList.remove('chk');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);window.print()}
+function chkHtml(){
+  const g=getOut(),R=g.rows,b=['Presente','N. riga','N. opz.','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
+  w=['27mm','13mm','17mm','18mm','10.5mm','','21mm','19mm','28mm','28mm','28mm','22mm'];
+  return pg1(g,'Lista di controllo')+'<div class="pg2"><h3>Lista di controllo · '+esc(g.meta.macchina)+' · Matr. '+esc(g.meta.matricola||'—')+'</h3>'
+   +'<table class="ck"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
+   +R.map((r,i)=>'<tr><td class="yn"><span class="bx"></span>Sì<span class="bx"></span>No</td><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td><td></td></tr>').join('')
+   +'</tbody></table></div>'}
+const GEN=(m)=>({R:[['DATI GENERALI'],[],['Dato','Valore'],...genData(m)],name:'Dati generali',o:{hdr:2,W:[34,60],c0:false,nf:true}});
+$('#bXlsx').onclick=()=>{const g=getOut(),m=g.meta;
+  const O=[['LISTA OPZIONI ELETTRICHE · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],COLS,...g.rows.map((r,i)=>[i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm])];
+  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.xlsx',xlsxBlob(O,{hdr:2,name:'Lista opzioni',G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+$('#bChkX').onclick=()=>{
+  const g=getOut();if(!g.rows.length){toast('Nessuna opzione selezionata');return}
+  const m=g.meta;
+  const O=[['LISTA DI CONTROLLO · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],['Presente','N. riga','N. opzione','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
+    ...g.rows.map((r,i)=>['',i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm,''])];
+  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'_controllo.xlsx',xlsxBlob(O,{hdr:2,W:[11,8,11,12,6,40,16,14,32,20,20,28],name:'Lista di controllo',ht:30,dv:true,G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+$('#bChk').onclick=()=>{
+  if(!getOut().rows.length){toast('Nessuna opzione selezionata');return}
+  $('#chk').innerHTML=chkHtml();document.body.classList.add('chk');
+  const done=()=>{document.body.classList.remove('chk');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);window.print()};
+
+/* ---- catalogo ---- */
+let lastL=[],ins=null;
+function rCat(){
+  const q=$('#q2').value.toLowerCase(),n=$('#fn').value;
+  const L=st.opts.filter(o=>(!n||(n==='-'?!(o.dn||o.dnul||o.dnt):o[n]))&&(JSON.stringify(o)+' '+modsOf(o).join(' ')).toLowerCase().includes(q));
+  $('#ct').innerHTML='<tr><th></th><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
+  +L.map(o=>'<tr><td style="white-space:nowrap"><button class="btn" data-e="'+o.id+'" title="Modifica">✎</button> <button class="btn" data-x="'+o.id+'" title="Elimina">✕</button> <button class="btn" data-v="'+o.id+'" title="Crea nuova revisione">⟳</button> <button class="btn" data-i="'+o.id+'" title="Inserisci sotto">✚</button> <button class="btn" data-u="'+o.id+'" title="Sposta su">▲</button> <button class="btn" data-d="'+o.id+'" title="Sposta giù">▼</button></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map(v=>'<td>'+hl(v,q)+'</td>').join('')+'</tr>').join('');
+  lastL=L.map(o=>o.id);if(!st.opts.length)$('#ct').insertAdjacentHTML('beforeend','<tr><td colspan="12" class="mut">Catalogo vuoto: aggiungi la prima opzione con «+ Nuova opzione».</td></tr>');$('#cn').textContent=L.length+' di '+st.opts.length+' opzioni';
+}
+$('#q2').oninput=$('#fn').onchange=rCat;
+const F=[['mods','Modelli validi','mods',1],['oi','Rif.OI'],['opz','Numero opzione (5 cifre)'],['sig','Sigla opz.'],['desc','Descrizione',0,1],['as400','Descrizione PE2',0,1],['utm','Codice UTM'],['dutm','Descrizione UTM',0,1],['note','Note opzione','ta',1],['dn','Distinta neutra CE'],['dnul','Distinta neutra UL'],['dnt','Distinta neutra UNIV'],['req','Richiede (sigle separate da virgola)',0,1],['inc','Incompatibile con (sigle separate da virgola)',0,1],['fixed','Sempre presente in ogni configurazione','chk',1]];
+let eid=null;
+function revise(id){
+  const o=byId(id);if(!o)return;
+  const fam=st.opts.filter(x=>x.opz===o.opz);fam.forEach(x=>{if(x.rev===undefined)x.rev=0});
+  const mx=Math.max(...fam.map(revOf));
+  const n=Object.assign(clone(o),{id:'o'+Date.now(),rev:mx+1});
+  st.opts.splice(Math.max(...fam.map(x=>st.opts.indexOf(x)))+1,0,n);
+  if(o.lid)Object.keys(db.models).forEach(c=>{if(c===db.active)return;const S=db.models[c],f=S.opts.filter(x=>x.lid===o.lid);
+    if(!f.length||f.some(x=>revOf(x)===mx+1))return;f.forEach(x=>{if(x.rev===undefined)x.rev=0});
+    const src=f.find(x=>revOf(x)===revOf(o))||f.reduce((a,x)=>revOf(x)>revOf(a)?x:a,f[0]);
+    S.opts.splice(Math.max(...f.map(x=>S.opts.indexOf(x)))+1,0,Object.assign(clone(src),{id:'o'+Date.now()+'_'+c,rev:mx+1}))});
+  save();rCat();edit(n.id);toast('Nuova revisione '+revTxt(n)+' di «'+(n.sig||n.desc)+'» creata: modificala e salva')}
+function edit(id){eid=id;const o=id?byId(id):{opz:nextOpz()};
+  $('#df').innerHTML=F.map(([k,l,t,w])=>t==='mods'?modsBlock(id,o):'<label class="f'+(w?' w':'')+'"'+(k==='sig'&&!id?' style="position:relative"':'')+'>'
+   +(t==='chk'?'<span style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" name="'+k+'" style="width:auto"'+(o[k]?' checked':'')+'>'+l+'</span>'
+   :l+(Array.isArray(t)?'<select name="'+k+'">'+t.map(v=>'<option'+(v===(o[k]||'')?' selected':'')+'>'+v+'</option>').join('')+'</select>':t==='ta'?'<textarea name="'+k+'" rows="2">'+esc(o[k])+'</textarea>':'<input name="'+k+'" value="'+esc(o[k])+'"'+(k==='sig'&&!id?' autocomplete="off" placeholder="Cerca tra i modelli o digita una nuova sigla"':'')+'>'))
+   +(k==='sig'&&!id?'<div class="sgl" id="sgl" hidden></div>':'')+'</label>').join('');
+  if(id)$('#df').insertAdjacentHTML('afterbegin','<div class="w" style="color:var(--mut)">Revisione '+revTxt(byId(id))+(latestOf(byId(id))===byId(id)?' · ultima':'')+'</div>');
+  $('#df [name=opz]').maxLength=5;
+  $('#df [name=dnt]').closest('label').title='Distinta universale: valida sia per CE sia per UL';
+  if(!id)initSig();
+  $('#dlg').showModal()}
+function initSig(){
+  const inp=$('#df [name=sig]'),box=$('#sgl'),dsc=$('#df [name=desc]');let L=[],skip=false;
+  const show=()=>{
+    const q=inp.value.trim().toLowerCase(),here=new Set(st.opts.map(o=>(o.sig||'').trim().toLowerCase())),seen=new Set();L=[];
+    Object.keys(db.models).forEach(m=>db.models[m].opts.forEach(o=>{
+      const s=(o.sig||'').trim();if(!s||s==='-')return;
+      const key=s.toLowerCase()+'|'+o.desc;if(seen.has(key))return;seen.add(key);
+      if(!q||(s+' '+o.desc).toLowerCase().includes(q))L.push({s,d:o.desc,m,dup:here.has(s.toLowerCase())})}));
+    const rk=x=>{const s=x.s.toLowerCase();return s===q?0:s.startsWith(q)?1:s.includes(q)?2:3};
+    L.sort((a,b)=>(rk(a)-rk(b))||(a.dup-b.dup)||a.s.localeCompare(b.s));L=L.slice(0,10);
+    box.innerHTML=L.map((x,i)=>'<div data-i="'+i+'"'+(x.dup?' class="dis"':'')+'><b>'+hl(x.s,q)+'</b> — '+hl(x.d,q)+' <span class="mut">· '+esc(x.m)+(x.dup?' · già presente in questo modello':'')+'</span></div>').join('')||(q?'<div class="dis">Nessuna sigla trovata: puoi digitarne una nuova</div>':'');
+    box.hidden=!box.innerHTML};
+  inp.oninput=show;inp.onfocus=()=>{if(!skip)show()};inp.onblur=()=>{box.hidden=true};
+  box.onmousedown=e=>{const it=e.target.closest('[data-i]');if(!it)return;e.preventDefault();const x=L[+it.dataset.i];
+    if(x.dup){toast('Sigla già presente in questo modello');return}
+    inp.value=x.s;dsc.value=x.d;box.hidden=true;skip=true;setTimeout(()=>{skip=false},300)}}
+$('#bAdd').onclick=()=>{ins=null;edit(null)};
+$('#no').onclick=()=>$('#dlg').close();
+$('#ok').onclick=()=>{
+  const d={},mods=[];
+  new FormData($('#df')).forEach((v,k)=>{if(k==='mods')mods.push(v);else d[k]=String(v).trim()});
+  d.fixed=!!d.fixed;d.note=(d.note||'').replace(/\r\n?/g,'\n');
+  if(!d.desc){toast('La descrizione è obbligatoria');return}
+  const fam0=eid?byId(eid).opz:null;
+  if(d.sig&&d.sig!=='-'&&st.opts.some(o=>o.opz!==fam0&&o.id!==eid&&(o.sig||'').trim().toLowerCase()===d.sig.toLowerCase())){toast('Sigla già presente in questo modello');return}
+  if(!/^\d{1,5}$/.test(d.opz)){toast('Il numero opzione deve avere da 1 a 5 cifre');return}
+  d.opz=d.opz.padStart(5,'0');
+  if(st.opts.some(o=>o.opz!==fam0&&o.id!==eid&&String(o.opz).toLowerCase()===d.opz.toLowerCase())){toast('Numero opzione già in uso');return}
+  if(!mods.length){toast('Seleziona almeno un modello valido');return}
+  const old=eid?byId(eid):null,cur0=old?modsOf(old):[];
+  const lid=(old&&old.lid)||(mods.length>1||cur0.length>1?newLid():null),sg=d.sig&&d.sig!=='-'?d.sig.toLowerCase():'';
+  for(const c of mods){if(c===db.active)continue;
+    const bad=db.models[c].opts.find(o=>!(lid&&o.lid===lid)&&(String(o.opz).toLowerCase()===d.opz.toLowerCase()||(sg&&(o.sig||'').trim().toLowerCase()===sg)));
+    if(bad){toast('Modello «'+c+'»: numero opzione o sigla già in uso ('+bad.opz+(bad.sig?' '+bad.sig:'')+')');return}}
+  const now=Date.now();
+  if(old){
+    const rv=revOf(old),fam=st.opts.filter(x=>x.opz===fam0);
+    Object.assign(old,d);fam.forEach(x=>{if(x!==old){x.opz=d.opz;x.sig=d.sig}});
+    if(lid)fam.forEach(x=>{x.lid=lid});
+    cur0.filter(c=>c!==db.active&&mods.includes(c)).forEach(c=>db.models[c].opts.forEach(o=>{if(o.lid===lid){o.opz=d.opz;o.sig=d.sig;if(revOf(o)===rv)KC.forEach(k=>{o[k]=d[k]})}}));
+    mods.filter(c=>!cur0.includes(c)).forEach((c,j)=>fam.forEach((x,k)=>db.models[c].opts.push(Object.assign(clone(x),{id:'o'+now+'_'+j+'_'+k}))));
+    cur0.filter(c=>!mods.includes(c)).forEach(c=>{db.models[c].opts=db.models[c].opts.filter(o=>o.lid!==lid)})}
+  else{
+    mods.forEach((c,j)=>{const n=Object.assign({id:'o'+now+(j?'_'+j:'')},d,lid?{lid}:{});
+      if(c===db.active){const k=ins?st.opts.findIndex(o=>o.id===ins):-1;if(k<0)st.opts.push(n);else st.opts.splice(k+1,0,n)}else db.models[c].opts.push(n)})}
+  save();$('#dlg').close();rCat();
+  if(mods.length>1||cur0.length>1)toast('Opzione valida per: '+mods.join(', '))};
+$('#ct').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const dd=b.dataset;
+  if(dd.e)edit(dd.e);
+  else if(dd.i){ins=dd.i;edit(null)}
+  else if(dd.v){revise(dd.v)}
+  else if(dd.u||dd.d){const id=dd.u||dd.d,k=lastL.indexOf(id),nb=lastL[dd.u?k-1:k+1];
+    if(nb){const a=st.opts.findIndex(o=>o.id===id),c=st.opts.findIndex(o=>o.id===nb);[st.opts[a],st.opts[c]]=[st.opts[c],st.opts[a]];save();rCat()}}
+  else if(b.dataset.x&&confirm(delMsg(b.dataset.x))){st.opts=st.opts.filter(o=>o.id!==b.dataset.x);save();rCat()}};
+$('#bExp').onclick=()=>dl('Catalog'+catTag()+'_'+stamp()+'.json',JSON.stringify({macchina:db.active,modelli:allModels(db.active),opts:st.opts},null,1),'application/json');
+$('#bImp').onclick=()=>$('#fi').click();
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result),a=Array.isArray(j)?j:j.opts;
+    if(!Array.isArray(a))throw 0;
+    if(!confirm('Sostituire il catalogo del modello «'+cur.macchina+'» con '+a.length+' opzioni importate'+(j.macchina&&j.macchina!==cur.macchina?' (il file è del modello «'+j.macchina+'»)':'')+'?'))return;
+    st.opts=fixOpz(mig(a.map((o,i)=>Object.assign({id:'o'+Date.now()+i},o))));uniqSig(st.opts);save();rCat();toast('Catalogo importato')}catch(x){toast('File non valido')}};
+  r.readAsText(f);e.target.value=''};
+$('#bRst').onclick=()=>{if(confirm('Ripristinare la lista originale? Le modifiche al catalogo andranno perse.')){st.opts=clone(seed.opts);save();rCat()}};
+
+document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  $('#cfg').hidden=b.dataset.t!=='cfg';$('#cat').hidden=b.dataset.t!=='cat';
+  if(b.dataset.t==='cat')rCat();else rCfg()});
+function rMod(){$('#mod').innerHTML=Object.keys(db.models).map(n=>{const a=allModels(n);return'<option value="'+esc(n)+'"'+(n===db.active?' selected':'')+'>'+esc(a.length>1?n+' ('+a.join(', ')+')':n)+'</option>'}).join('')}
+function useModel(n){
+  db.active=n;st=db.models[n];cur=st.cur;if(!cur.macchina||!allModels(n).some(x=>x.toLowerCase()===cur.macchina.toLowerCase()))cur.macchina=n;view=null;setRO();
+  $('#q1').value='';$('#q2').value='';$('#only').checked=false;$('#fn').value='';
+  $('#bRst').hidden=!st.seeded;
+  rMod();fill();rSaved();rCfg();rCat();save()}
+const askName=(t,v)=>(prompt(t,v||'')||'').trim().slice(0,30);
+const hasModel=(n,except)=>Object.keys(db.models).some(k=>k!==except&&allModels(k).some(x=>x.toLowerCase()===n.toLowerCase()));
+$('#mod').onchange=e=>useModel(e.target.value);
+$('#mNew').onclick=()=>{const n=askName('Nome del nuovo modello macchina:');if(!n)return;
+  if(hasModel(n)){toast('Esiste già un modello con questo nome');return}
+  db.models[n]=newState(n);useModel(n);toast('Modello «'+n+'» creato, catalogo vuoto')};
+$('#mRen').onclick=()=>{const o=db.active,n=askName('Nuovo nome del catalogo:',o);if(!n||n===o)return;
+  if(hasModel(n,o)){toast('Esiste già un modello con questo nome');return}
+  const m={};Object.keys(db.models).forEach(k=>{m[k===o?n:k]=db.models[k]});db.models=m;
+  const S=db.models[n];S.mods=(S.mods||[]).filter(x=>x.toLowerCase()!==n.toLowerCase());if(S.cur.macchina===o)S.cur.macchina=n;useModel(n)};
+
+$('#mDel').onclick=()=>{const o=db.active;
+  if(Object.keys(db.models).length<2){toast('Deve restare almeno un modello');return}
+  if(!confirm('Eliminare il modello «'+o+'» con il suo catalogo e le configurazioni salvate? L’operazione non si può annullare.'))return;
+  delete db.models[o];useModel(Object.keys(db.models)[0])};
+$('#bExpAll').onclick=()=>{const m={};Object.keys(db.models).forEach(k=>{m[k]={mods:db.models[k].mods||[],opts:db.models[k].opts}});
+  dl('CatalogTutti_'+stamp()+'.json',JSON.stringify({tipo:'cataloghi',versione:1,modelli:m},null,1),'application/json')};
+$('#bImpAll').onclick=()=>$('#fiAll').click();
+let pend=[];
+$('#fiAll').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);let m=j.modelli;
+    if(!m&&Array.isArray(j.opts))m={[j.macchina||'Importato']:{opts:j.opts}};
+    if(!m||typeof m!=='object')throw 0;
+    pend=Object.keys(m).filter(k=>m[k]&&Array.isArray(m[k].opts)).map(k=>{const n=k.trim().slice(0,30);
+      return{name:n,opts:m[k].opts,mods:Array.isArray(m[k].mods)?m[k].mods:[],ex:catalogOf(n)}}).filter(x=>x.name);
+    if(!pend.length)throw 0;
+    $('#it').innerHTML='<tr><th>Modello</th><th>Opzioni</th><th>Stato</th><th>Azione</th></tr>'+pend.map((x,i)=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+x.opts.length+'</td><td>'+(x.ex?'Già presente («'+esc(x.ex)+'», '+db.models[x.ex].opts.length+' opzioni)':'Nuovo')+'</td><td><select data-i="'+i+'">'+(x.ex?'<option value="s">Salta</option><option value="r">Sostituisci</option>':'<option value="a">Aggiungi</option><option value="s">Salta</option>')+'</select></td></tr>').join('');
+    $('#dimp').showModal()}catch(x){toast('File non valido')}};
+  r.readAsText(f);e.target.value=''};
+$('#iNo').onclick=()=>$('#dimp').close();
+$('#iOk').onclick=()=>{let nu=0,so=0,sa=0;
+  document.querySelectorAll('#it select').forEach(sel=>{const x=pend[+sel.dataset.i];
+    if(sel.value==='s'){sa++;return}
+    const opts=fixOpz(mig(x.opts.map((o,i)=>Object.assign({id:'o'+Date.now()+'_'+i},o))));uniqSig(opts);
+    if(x.ex){db.models[x.ex].opts=opts;so++}else{db.models[x.name]=newState(x.name,opts);db.models[x.name].mods=(x.mods||[]).map(t=>String(t).trim().slice(0,30)).filter(t=>t&&t.toLowerCase()!==x.name.toLowerCase()&&!catalogOf(t));nu++}});
+  expandMods();$('#dimp').close();save();rMod();rCat();rCfg();toast('Importati: '+nu+' nuovi, '+so+' sostituiti, '+sa+' saltati')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');
+  document.querySelectorAll('.ddm').forEach(m=>{m.hidden=(b&&m.previousElementSibling===b)?!m.hidden:true})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ddm').forEach(m=>{m.hidden=true})});
+(function(){const s=$('#side'),b=$('#sc');let c=false;try{c=localStorage.getItem('cfg_side')==='1'}catch(e){}
+  const ap=()=>{s.classList.toggle('c',c);b.textContent=c?'»':'«'};ap();
+  b.onclick=()=>{c=!c;try{localStorage.setItem('cfg_side',c?'1':'0')}catch(e){}ap()}})();
+let dense=false;try{dense=localStorage.getItem('cfg_dens')==='1'}catch(e){}
+function setDens(){document.body.classList.toggle('dense',dense);document.querySelectorAll('.dens').forEach(b=>{b.textContent=dense?'Vista comoda':'Vista compatta'})}
+document.querySelectorAll('.dens').forEach(b=>b.onclick=()=>{dense=!dense;try{localStorage.setItem('cfg_dens',dense?'1':'0')}catch(e){}setDens()});
+setDens();
+useModel(db.active);
+if(renamed){toast(renamed+' sigle duplicate rinominate nel catalogo (es. TS2, TS3)')}
+</script></body></html>
