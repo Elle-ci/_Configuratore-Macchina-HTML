@@ -2,8 +2,9 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Configuratore macchina · parte elettrica</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--tx:#1b2430;--mut:#667085;--bd:#d9dde3;--ac:#0b5fff;--acs:#e6eeff;--wr:#b45309;--wrb:#fff4e0;--zb:#f5f7fa;--sep:#c3cad4}
-@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--tx:#e8ecf2;--mut:#9aa6b5;--bd:#2f3744;--ac:#6ea0ff;--acs:#1d2b49;--wr:#f5b04c;--wrb:#3a2d14;--zb:#212835;--sep:#454f60}}
+/* palette SIAPI (www.siapi.it): marrone #4b3d34, ambra #ffba00/#eba300, marrone chiaro #887b71 · solo tema chiaro */
+input,select{accent-color:var(--amd)}
+:root{color-scheme:light;--br:#4b3d34;--am:#ffba00;--amd:#eba300;--bg:#f3f1ef;--card:#fff;--tx:#2b231e;--mut:#887b71;--bd:#e3ded9;--ac:#4b3d34;--acs:#fff1c7;--wr:#a14a0b;--wrb:#fbe6d6;--zb:#f8f6f4;--sep:#cfc6be;--nd:#fde4e4;--nds:#f8c4c4}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:14px/1.45 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
 header{padding:14px 20px 0;background:var(--card);border-bottom:1px solid var(--bd)}
@@ -17,7 +18,7 @@ main{padding:16px 20px;max-width:1500px;margin:auto}
 input,select,textarea,button{font:inherit;color:var(--tx)}
 input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;width:100%}
 .btn{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;cursor:pointer}
-.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:default;filter:none}
+.btn.p{background:var(--am);border-color:var(--amd);color:var(--br);font-weight:600}.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:default;filter:none}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
 @media(max-width:900px){.cols{grid-template-columns:1fr}}
 .it{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-bottom:1px solid var(--bd);cursor:pointer}
@@ -26,7 +27,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--bd);border-rad
 .d{flex:1;display:flex;flex-direction:column}.d small{color:var(--mut)}
 mark{background:#ffe600;color:#000;border-radius:2px}
 .op{flex:none;min-width:44px;white-space:nowrap;text-align:right;color:var(--mut);font:12px ui-monospace,monospace}
-#ct td:nth-child(3){font-family:ui-monospace,monospace;white-space:nowrap}
+#ct td:nth-child(4){font-family:ui-monospace,monospace;white-space:nowrap}
 #cfg.ro #left,#cfg.ro #hd{display:none}#cfg.ro .cols{display:block}
 .okb{background:var(--acs);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px}
 #ct th,#ct td{padding:8px 10px;border-bottom:1px solid var(--sep);border-right:1px solid var(--bd)}
@@ -59,24 +60,25 @@ th{color:var(--mut);font-size:12px;white-space:nowrap}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .bar input[type=search],.bar select{width:auto;min-width:150px}
 dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);width:min(720px,94vw)}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:8px;display:none;z-index:9}
-@media print{#side,header,#left,.noprint,#cat{display:none!important}body{background:#fff;color:#000}.cols{display:block}.card{border:0}}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--br);color:#fff;border-left:4px solid var(--am);padding:8px 14px;border-radius:8px;display:none;z-index:9}
+@media print{#side,header,#left,.noprint,#cat,#set{display:none!important}body{background:#fff;color:#000}.cols{display:block}.card{border:0}}
 
 /* barra laterale */
 body{display:flex;min-height:100vh}
-#side{flex:0 0 220px;background:var(--card);border-right:1px solid var(--bd);padding:12px 8px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+#side{flex:0 0 220px;background:var(--br);color:#fff;border-right:1px solid var(--br);padding:12px 8px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
 #side .sh{display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:700}
 #side .sh .t{flex:1;line-height:1.2}
-#sc{background:none;border:0;cursor:pointer;font-size:16px;color:var(--mut)}
-.tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:10px;font:inherit;color:var(--tx);cursor:pointer}
-.tabs button:hover{background:var(--acs)}
-.tabs button.on{background:var(--acs);color:var(--ac);font-weight:600}
+#side .sh>span:first-child{color:var(--am)}
+#sc{background:none;border:0;cursor:pointer;font-size:16px;color:#cfc3b9}#sc:hover{color:var(--am)}
+.tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:10px;font:inherit;color:#f3ede8;cursor:pointer}
+.tabs button:hover{background:rgba(255,255,255,.09);color:#fff}
+.tabs button.on{background:rgba(255,186,0,.16);color:var(--am);font-weight:600;box-shadow:inset 3px 0 0 var(--am)}
 .tabs .ic{width:20px;text-align:center}
-#side .sact{margin-top:auto;border-top:1px solid var(--bd);padding-top:10px}
+#side .sact{margin-top:auto;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
 @media(max-width:760px){#side .sact{margin:0 0 0 auto;border-top:0;padding-top:0;display:flex}}
 #side.c{flex-basis:58px}#side.c .tx,#side.c .t{display:none}#side.c .sh{flex-direction:column}
 main{flex:1;min-width:0;max-width:none;margin:0;align-self:flex-start;padding:16px 20px}
-@media(max-width:760px){body{flex-direction:column}#side{flex:none;height:auto;position:static;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--bd)}}
+@media(max-width:760px){body{flex-direction:column}#side{flex:none;height:auto;position:static;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--br)}}
 /* tabella opzioni del configuratore */
 #list th,#list td{padding:8px 10px;border-bottom:1px solid var(--sep);border-right:1px solid var(--bd);vertical-align:top}
 #list th:last-child,#list td:last-child{border-right:0}
@@ -84,28 +86,51 @@ main{flex:1;min-width:0;max-width:none;margin:0;align-self:flex-start;padding:16
 #list tr:nth-child(odd):not(:first-child) td{background:var(--zb)}
 #list tr[data-id]{cursor:pointer}
 #list tr.on td{background:var(--acs)!important}
-#list td:nth-child(3){font-family:ui-monospace,monospace;white-space:nowrap}
-#list td:nth-child(6){min-width:200px}
-#list td:nth-child(7),#list td:nth-child(8){min-width:170px}
+#list tr.nd td{background:var(--nd)!important}#list tr.nd.on td{background:var(--nds)!important}
+#out tr.nd td{background:var(--nd)}
+#list td:nth-child(4){font-family:ui-monospace,monospace;white-space:nowrap}
+#list td:nth-child(7){min-width:200px}
+#list td:nth-child(8),#list td:nth-child(9){min-width:170px}
 body.dense #list th,body.dense #list td{padding:2px 6px;font-size:12px}
 .sgl{position:absolute;left:0;width:420px;max-width:80vw;top:100%;z-index:30;background:var(--card);border:1px solid var(--sep);border-radius:8px;max-height:220px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .sgl div{padding:6px 10px;cursor:pointer;color:var(--tx);font-size:13px}
 .sgl div:hover{background:var(--acs)}
 .sgl .dis{color:var(--mut);cursor:default}.sgl .dis:hover{background:none}
 #cfg.closed #lw{opacity:.55;pointer-events:none}
-#ct td:nth-child(8),#list td:nth-child(8){white-space:pre-line}
+dialog.cpop{position:fixed;margin:0;width:min(460px,94vw);padding:10px 12px;border:1px solid var(--sep);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.cpop::backdrop{background:transparent}
+.cpop[open]{display:flex;flex-direction:column}.cpop[open].up{flex-direction:column-reverse}
+.cpop .cq{font-weight:600}.cpop .cb{display:flex;gap:8px;justify-content:flex-end;margin:8px 0}
+.cpop .cd{white-space:pre-line;font-size:12px;color:var(--mut);max-height:40vh;overflow:auto}
+.sgrp{border:1px solid var(--bd);border-radius:8px;padding:6px 14px 10px;margin:0}
+.sgrp legend{font-weight:600;padding:0 6px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.sopt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.sopt input{width:auto;margin-top:3px}.sopt span{display:flex;flex-direction:column}.sopt small{color:var(--mut)}
+/* catalogo e configurazione a tutta altezza, divisore trascinabile */
+#lw{max-height:72vh}#spl{display:none}
+@media screen and (min-width:901px){
+#cfg:not(.ro) .cols{grid-template-columns:minmax(0,var(--lw,43.5%)) 14px minmax(0,1fr);gap:0;height:calc(100vh - 32px);align-items:stretch}
+#cfg:not(.ro) .cols>.card{margin-bottom:0;min-height:0;display:flex;flex-direction:column}
+#cfg:not(.ro) #lw{flex:1;min-height:0;max-height:none}
+#cfg:not(.ro) #out{flex:1;min-height:0;overflow:auto}
+#cfg:not(.ro) #spl{display:block;cursor:col-resize;position:relative;touch-action:none}
+#spl::after{content:"";position:absolute;top:0;bottom:0;left:5px;width:4px;border-radius:2px;background:var(--bd)}
+#spl:hover::after,#spl.drag::after{background:var(--amd)}
+body.spl{cursor:col-resize;user-select:none}}
+#ct td:nth-child(9),#list td:nth-child(9){white-space:pre-line}
 @page{size:A4 landscape;margin:10mm}
 #chk{display:none}
 .rvl{background:var(--wrb);color:var(--wr);border-radius:6px;padding:3px 8px;margin:5px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rvl .btn{padding:1px 8px;font-size:12px}
 @media print{#toast{display:none!important}body.chk #cfg{display:none!important}body.chk #chk{display:block}body.chk main{padding:0}
 #chk,#chk *{color:#000!important;background:#fff!important}
+#chk tr.nd td{background:#fde4e4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #chk h2{font-size:15pt;margin:0 0 3mm}#chk p{margin:1mm 0;font-size:10pt}
 #chk table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt}
 #chk thead{display:table-header-group}#chk tr{page-break-inside:avoid;break-inside:avoid}
 #chk th,#chk td{border:1px solid #000;padding:2mm 1.5mm;vertical-align:middle;text-align:left;overflow-wrap:anywhere}
 #chk th{font-size:9pt;border-bottom:2px solid #000;white-space:normal}
-#chk table.ck td{height:12mm}#chk table.ck td:nth-child(7),#chk table.ck td:nth-child(8),#chk table.ck td:nth-child(10),#chk table.ck td:nth-child(11){white-space:nowrap;font-size:9.5pt}#chk table.opl td{padding:1.8mm 1.5mm}#chk table.opl td:nth-child(9),#chk table.opl td:nth-child(10){white-space:nowrap;font-size:9.5pt}
+#chk table.ck td{height:12mm}#chk table.ck td:nth-child(3),#chk table.ck td:nth-child(8),#chk table.ck td:nth-child(10),#chk table.ck td:nth-child(11){white-space:nowrap;font-size:9.5pt}#chk table.opl td{padding:1.8mm 1.5mm}#chk table.opl td:nth-child(9),#chk table.opl td:nth-child(10){white-space:nowrap;font-size:9.5pt}
 #chk .yn{white-space:nowrap;text-align:center}
 #chk .bx{display:inline-block;width:4.5mm;height:4.5mm;border:1.2px solid #000;vertical-align:middle;margin:0 1.2mm 0 3mm}
 #chk .cnt{margin-top:3mm}#chk h3{font-size:12pt;margin:0 0 3mm}#chk .pg2{break-before:page;page-break-before:always}
@@ -113,17 +138,25 @@ body.dense #list th,body.dense #list td{padding:2px 6px;font-size:12px}
 </style></head><body>
 <aside id="side"><div class="sh"><span style="font-size:20px">⚡</span><span class="t">Configuratore<br>macchina elettrica</span><button id="sc" title="Comprimi la barra">«</button></div>
 <nav class="tabs"><button class="on" data-t="cfg"><span class="ic">⚙</span><span class="tx">Configurazione macchina</span></button><button data-t="cat"><span class="ic">☰</span><span class="tx">Catalogo opzioni</span></button></nav>
-<nav class="tabs sact"><button id="bBkAll" title="Scarica un unico file con cataloghi e configurazioni salvate di tutti i modelli"><span class="ic">⤓</span><span class="tx">Backup completo</span></button><button id="mImpBk" title="Sostituisce tutti i dati (cataloghi e configurazioni salvate) con quelli di un file di backup"><span class="ic">⤒</span><span class="tx">Importa backup…</span></button></nav></aside>
+<nav class="tabs sact"><button id="bBkAll" title="Scarica un unico file con cataloghi e configurazioni salvate di tutti i modelli"><span class="ic">⤓</span><span class="tx">Backup completo</span></button><button id="mImpBk" title="Sostituisce tutti i dati (cataloghi e configurazioni salvate) con quelli di un file di backup"><span class="ic">⤒</span><span class="tx">Importa backup…</span></button><button data-t="set"><span class="ic">🔧</span><span class="tx">Impostazioni</span></button></nav></aside>
 <main>
 <section id="cfg">
 <div class="cols">
-<div class="card" id="left"><div class="bar"><input type="search" id="q1" placeholder="Cerca opzione…"><select id="revv"><option value="last">Ultima revisione</option><option value="all">Tutte le revisioni</option></select><label><input type="checkbox" id="only" style="width:auto"> solo selezionate</label><div class="dd"><button class="btn" data-dd>Selezione ▾</button><div class="ddm l" hidden><button id="bSelV">Seleziona tutte (righe visibili)</button><button id="bDesV">Deseleziona tutte (righe visibili)</button><hr><button id="bSelA">Seleziona tutte le opzioni del catalogo</button><button id="bDesA">Deseleziona tutte le opzioni</button></div></div><button class="btn dens"></button></div><div class="tw" id="lw" style="max-height:72vh;overflow:auto"><table id="list"></table></div></div>
-<div class="card"><div id="ro" class="bar noprint" hidden style="background:var(--acs);border-radius:6px;padding:6px 10px"><span id="roT"></span><button class="btn" id="roEdit" style="margin-left:auto">Modifica</button><button class="btn" id="roClose">Chiudi</button></div><div class="bar noprint"><span id="cname" class="mut"></span>
+<div class="card" id="left"><div class="bar"><input type="search" id="q1" placeholder="Cerca opzione…"><select id="revv"><option value="last">Ultima revisione</option><option value="all">Tutte le revisioni</option></select><label><input type="checkbox" id="only" style="width:auto"> solo selezionate</label><div class="dd"><button class="btn" data-dd>Selezione ▾</button><div class="ddm l" hidden><button id="bSelV">Seleziona tutte (righe visibili)</button><button id="bDesV">Deseleziona tutte (righe visibili)</button><hr><button id="bSelA">Seleziona tutte le opzioni del catalogo</button><button id="bDesA">Deseleziona tutte le opzioni</button></div></div><button class="btn dens"></button></div><div class="tw" id="lw" style="overflow:auto"><table id="list"></table></div></div>
+<div id="spl" class="noprint" title="Trascina per ridimensionare · doppio clic per ripristinare"></div>
+<div class="card" id="right"><div id="ro" class="bar noprint" hidden style="background:var(--acs);border-radius:6px;padding:6px 10px"><span id="roT"></span><button class="btn" id="roEdit" style="margin-left:auto">Modifica</button><button class="btn" id="roClose">Chiudi</button></div><div class="bar noprint"><span id="cname" class="mut"></span>
 <button class="btn p" id="bSave" style="margin-left:auto">Salva</button><button class="btn" id="bClose">Chiudi</button>
 <div class="dd"><button class="btn" data-dd>Configurazione ▾</button><div class="ddm" hidden><button id="bNew">Nuova…</button><button id="bOpenD">Apri…</button><button id="mSaveAs">Salva con nome…</button><button id="mData">Dati configurazione…</button><button id="bEdit">Modifica</button><button id="bDel">Elimina…</button></div></div>
 <div class="dd"><button class="btn" id="bExp2" data-dd>Esporta ▾</button><div class="ddm" hidden><button id="bXlsx">Esporta in Excel (.xlsx)</button><button id="bCsv">Scarica CSV</button><button id="bPrint">Stampa / PDF</button><button id="bChk">Lista di controllo (PDF)</button><button id="bChkX">Lista di controllo (Excel)</button></div></div></div>
 <div id="out"></div></div>
 </div></section>
+<dialog id="cpop" class="cpop"><div class="cq"></div><div class="cb"><button class="btn" id="cpNo">Annulla</button><button class="btn p" id="cpOk">Conferma</button></div><div class="cd"></div></dialog>
+<section id="set" hidden>
+<div class="card" style="max-width:720px"><h2 style="margin:0 0 12px;font-size:17px">Impostazioni</h2>
+<fieldset class="sgrp"><legend>Configuratore</legend>
+<label class="sopt"><input type="checkbox" data-set="confSel"><span><b>Richiedi conferma in fase di selezione</b><small>Chiede conferma prima di selezionare un’opzione (anche con «Seleziona tutte»), indicando le opzioni che verranno aggiunte o tolte di conseguenza.</small></span></label>
+<label class="sopt"><input type="checkbox" data-set="confDes"><span><b>Richiedi conferma in fase di deselezione</b><small>Chiede conferma prima di deselezionare un’opzione (anche con «Deseleziona tutte»).</small></span></label>
+</fieldset></div></section>
 <section id="cat" hidden>
 <div class="card"><div class="bar">
 <label class="f" style="flex-direction:row;align-items:center;gap:6px">Modello<select id="mod" style="width:auto;min-width:130px;font-weight:600"></select></label><div class="dd"><button class="btn" data-dd>Modello ▾</button><div class="ddm l" hidden><button id="mNew">Nuovo modello…</button><button id="mRen">Rinomina…</button><button id="mDel">Elimina…</button></div></div>
@@ -224,7 +257,7 @@ const pe2=o=>pe2For(o,cur.norma);
 const badge=o=>{const b=[o.dn&&'CE',o.dnul&&'UL',o.dnt&&'T'].filter(Boolean).join(' ');return b?'<span class="nb">'+b+'</span>':''};
 const grp=o=>o&&o.sig&&o.sig!=='-'?o.sig:null;
 const reqs=o=>(o.req||'').split(',').map(s=>s.trim()).filter(Boolean);
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms||3200)}
 const stamp=()=>{const d=new Date(),q=n=>String(n).padStart(2,'0');return d.getFullYear()+q(d.getMonth()+1)+q(d.getDate())+'_'+q(d.getHours())+q(d.getMinutes())};
 const safe=s=>String(s).replace(/[^\w.-]+/g,'_');
 const revOf=o=>o.rev||0;
@@ -240,7 +273,15 @@ function uniqSig(a){
     if(used.has(k)&&used.get(k)!==o.opz){let j=2;while(all.has((s+j).toLowerCase()))j++;o.sig=s+j;all.add(o.sig.toLowerCase());n++}
     used.set(o.sig.toLowerCase(),o.opz)});
   return n}
-function dl(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+/* salvataggio: finestra «Salva con nome» sull'ultima cartella usata (Edge/Chrome); altrimenti download classico + suggerimento Ctrl+J */
+function dl(name,text,mime,okMsg){const blob=new Blob([text],{type:mime});
+  const legacy=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    toast('File scaricato: premi Ctrl+J e poi «Mostra nella cartella» per aprire la cartella',7000)};
+  if(!window.showSaveFilePicker)return legacy();
+  const ext=(name.match(/\.[^.]+$/)||[''])[0];
+  window.showSaveFilePicker({id:'cfgExport',startIn:'downloads',suggestedName:name,types:ext?[{description:ext.slice(1).toUpperCase(),accept:{[mime.split(';')[0]]:[ext]}}]:undefined})
+    .then(async h=>{const w=await h.createWritable();await w.write(blob);await w.close();toast(okMsg||('File salvato: '+h.name))})
+    .catch(e=>{if(e&&e.name==='AbortError')toast('Esportazione annullata');else legacy()})}
 function fill(){}
 const KC=['oi','utm','dutm','desc','as400','note','dn','dnul','dnt','req','inc','fixed'];
 function newLid(){return'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -257,6 +298,37 @@ function delMsg(id){const o=byId(id),sh=o&&o.lid?modsOf(o).filter(c=>c!==db.acti
   return sh.length?'Eliminare l’opzione solo dal catalogo «'+db.active+'»? Resta valida per: '+sh.join(', '):'Eliminare l’opzione dal catalogo?'}
 
 /* ---- configurazione ---- */
+let SET={confSel:false,confDes:false};try{Object.assign(SET,JSON.parse(localStorage.getItem('cfg_set')||'{}'))}catch(e){}
+const optLbl=o=>((o.sig&&o.sig!=='-'?o.sig:o.opz)+' (rev. '+revTxt(o)+') – '+(o.desc||''));
+const lblList=ids=>{const L=ids.map(byId).filter(Boolean).map(o=>'  • '+optLbl(o));return(L.length>15?L.slice(0,15).concat(['  … e altre '+(L.length-15)]):L).join('\n')};
+/* esegue fn sulla selezione; se l'impostazione lo richiede chiede conferma e, se annullato, ripristina. Ritorna true se applicato */
+let lastPt=null;document.addEventListener('pointerdown',e=>{lastPt={x:e.clientX,y:e.clientY}},true);
+/* conferma vicino all'elemento "at": sotto, o sopra se sotto non c'è spazio; «Conferma» vicino al puntatore */
+function askAt(at,q,d){return new Promise(res=>{
+  const p=$('#cpop'),cd=p.querySelector('.cd');p.querySelector('.cq').textContent=q;cd.textContent=d||'';cd.hidden=!d;
+  p.classList.remove('up');p.style.left=p.style.top='0px';p.showModal();
+  const W=innerWidth,H=innerHeight,r=at&&at.isConnected?at.getBoundingClientRect():{top:H/2,bottom:H/2,left:W/2,right:W/2};
+  const up=H-r.bottom<p.offsetHeight+8&&r.top>H-r.bottom;p.classList.toggle('up',up);
+  const h=p.offsetHeight,w=p.offsetWidth,cx=lastPt?lastPt.x:(r.left+r.right)/2;
+  p.style.top=Math.max(4,Math.min(H-h-4,up?r.top-h-6:r.bottom+6))+'px';
+  p.style.left=Math.max(4,Math.min(W-w-4,cx-w+54))+'px';
+  const ok=$('#cpOk');ok.focus();
+  const done=v=>{p.oncancel=p.onclick=null;p.close();res(v)};
+  ok.onclick=()=>done(true);$('#cpNo').onclick=()=>done(false);
+  p.oncancel=e=>{e.preventDefault();done(false)};
+  p.onclick=e=>{if(e.target!==p)return;const b=p.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)done(false)}})}
+async function withConfirm(fn,head,main,at){
+  const s0=cur.sel.slice();addSel.quiet=true;addSel.msgs=[];
+  try{fn()}finally{addSel.quiet=false}
+  const add=cur.sel.filter(i=>!s0.includes(i)),rm=s0.filter(i=>!cur.sel.includes(i)),ok=()=>{if(addSel.msgs.length)toast(addSel.msgs.join(' · '));return true};
+  if(!add.length&&!rm.length)return true;
+  if(!((add.length&&SET.confSel)||(rm.length&&SET.confDes)))return ok();
+  const msg=[];
+  const ad=add.filter(i=>i!==main),rd=rm.filter(i=>i!==main);
+  if(ad.length)msg.push('Verranno selezionate'+(main?' anche':'')+':\n'+lblList(ad));
+  if(rd.length)msg.push('Verranno deselezionate'+(main?' anche':'')+':\n'+lblList(rd));
+  if(await askAt(at,head(add,rm),msg.join('\n\n')))return ok();
+  cur.sel=s0;return false}
 function addSel(o){
   if(!cur.sel.includes(o.id))cur.sel.push(o.id);
   const g=grp(o);
@@ -265,7 +337,7 @@ function addSel(o){
   reqs(o).forEach(s=>{
     if(!cur.sel.some(i=>(byId(i)||{}).sig===s)){
       const r=st.opts.filter(x=>x.sig===s&&vis(x)).reduce((a,x)=>!a||revOf(x)>revOf(a)?x:a,null);
-      if(r){addSel(r);toast('Aggiunta anche '+s+' (richiesta da '+o.sig+')')}
+      if(r){addSel(r);const m='Aggiunta anche '+s+' (richiesta da '+o.sig+')';if(addSel.quiet)addSel.msgs.push(m);else toast(m)}
     }
   });
 }
@@ -311,8 +383,8 @@ function rOut(){
   $('#out').innerHTML='<p><b>'+esc(m.macchina)+'</b> · Matr. '+esc(m.matricola||'—')+' · Progetto '+esc(m.progetto||'—')+' · Norma '+NL[m.norma]+' · Agg. '+esc(m.data)+'</p>'+metaP(m)
    +g.W.map(w=>'<div class="wr">⚠ '+esc(w)+'</div>').join('')
    +(g.ro?(R.some(r=>r.stt)?'<div class="wr">⚠ '+esc(sumStt(R))+'</div>':'<div class="okb">✓ Tutte le opzioni coincidono con il catalogo attuale</div>'):'')
-   +(R.length?'<div class="tw"><table><tr><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta neutra</th><th>Distinta macchina</th>'+(g.ro?'<th>Catalogo</th>':'')+'</tr>'
-   +R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(g.ro?'<td>'+(r.stt?'<span style="color:var(--wr)">⚠ '+esc(r.stt)+'</span>':'✓')+'</td>':'')+'</tr>').join('')+'</table></div>':'<p class="mut">Nessuna opzione selezionata.</p>')
+   +(R.length?'<div class="tw"><table><tr><th>N. riga</th><th>Rif.OI</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta neutra</th><th>Distinta macchina</th>'+(g.ro?'<th>Catalogo</th>':'')+'</tr>'
+   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd" title="Opzione senza distinta"')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(g.ro?'<td>'+(r.stt?'<span style="color:var(--wr)">⚠ '+esc(r.stt)+'</span>':'✓')+'</td>':'')+'</tr>').join('')+'</table></div>':'<p class="mut">Nessuna opzione selezionata.</p>')
    +'<p class="mut">'+R.length+(R.length===1?(g.ro?' opzione nella copia salvata':' opzione selezionata'):(g.ro?' opzioni nella copia salvata':' opzioni selezionate'))+'</p>';
 }
 function setRO(){
@@ -355,27 +427,33 @@ function rCfg(){
   const shown=o=>allRev||latestOf(o)===o||(cur.sel.includes(o.id)&&!vis(latestOf(o)));
   const L=st.opts.filter(o=>vis(o)&&shown(o)&&(!only||cur.sel.includes(o.id)||prevOf(o))&&[o.desc,o.sig,o.opz,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt].join(' ').toLowerCase().includes(q));
   lastCfgL=L.map(o=>o.id);
-  $('#list').innerHTML='<tr><th></th><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
+  $('#list').innerHTML='<tr><th></th><th>N. riga</th><th>Rif.OI</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
    +(L.map(o=>{const on=cur.sel.includes(o.id),pv=prevOf(o);
-     return'<tr data-id="'+o.id+'"'+(on?' class="on"':'')+'><td><input type="checkbox" data-id="'+o.id+'"'+(on?' checked':'')+(o.fixed&&on?' disabled title="Sempre presente"':'')+'></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map((v,k)=>'<td>'+hl(v,q)+(k===3&&pv?'<div class="rvl">⚠ Selezionata la rev. '+revTxt(pv)+' <button class="btn" data-up="'+o.id+'">Passa alla rev. '+revTxt(o)+'</button></div>':'')+'</td>').join('')+'</tr>'}).join('')
+     const cl=(on?'on ':'')+(codeOf(o)?'':'nd');
+     return'<tr data-id="'+o.id+'"'+(cl.trim()?' class="'+cl.trim()+'"':'')+(codeOf(o)?'':' title="Opzione senza distinta"')+'><td><input type="checkbox" data-id="'+o.id+'"'+(on?' checked':'')+(o.fixed&&on?' disabled title="Sempre presente"':'')+'></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.oi,o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map((v,k)=>'<td>'+hl(v,q)+(k===4&&pv?'<div class="rvl">⚠ Selezionata la rev. '+revTxt(pv)+' <button class="btn" data-up="'+o.id+'">Passa alla rev. '+revTxt(o)+'</button></div>':'')+'</td>').join('')+'</tr>'}).join('')
    ||'<tr><td colspan="12" class="mut">Nessuna opzione.</td></tr>');
   lw.scrollTop=sy;lw.scrollLeft=sx;
   rOut();
 }
-$('#list').onchange=e=>{const o=byId(e.target.dataset.id);if(!o)return;
+$('#list').onchange=async e=>{const o=byId(e.target.dataset.id);if(!o)return;
   if(!e.target.checked&&o.fixed&&vis(o)){toast('«'+o.sig+'» deve essere sempre presente');rCfg();return}
-  if(e.target.checked)addSel(o);else cur.sel=cur.sel.filter(i=>i!==o.id);
+  const on=e.target.checked;
+  if(!await withConfirm(()=>{if(on)addSel(o);else cur.sel=cur.sel.filter(i=>i!==o.id)},()=>(on?'Selezionare':'Deselezionare')+' l’opzione '+optLbl(o)+'?',o.id,e.target.closest('tr'))){rCfg();return}
   save();rCfg()};
-function selAll(scope,on){
+async function selAll(scope,on){
   if(view||cur.open===false)return;
+  const at=$('#left [data-dd]');
   const pool=scope==='all'?st.opts.filter(vis):lastCfgL.map(byId).filter(Boolean);
   if(on){
     const best=new Map();pool.forEach(o=>{const b=best.get(o.opz);if(!b||revOf(o)>revOf(b))best.set(o.opz,o)});
-    let n=0;best.forEach(o=>{if(!cur.sel.some(i=>(byId(i)||{}).opz===o.opz)){addSel(o);n++}});
+    let n=0;
+    if(!await withConfirm(()=>{best.forEach(o=>{if(!cur.sel.some(i=>(byId(i)||{}).opz===o.opz)){addSel(o);n++}})},
+      (a,r)=>'Selezionare '+a.length+' opzioni'+(r.length?' e deselezionarne '+r.length:'')+'?',null,at))return;
     toast(n?'Selezionate '+n+' opzioni':'Nessuna nuova opzione da selezionare')}
   else{
     const rm=new Set(pool.map(o=>o.id)),n0=cur.sel.length;
-    cur.sel=cur.sel.filter(i=>!rm.has(i)||(byId(i)&&byId(i).fixed&&vis(byId(i))));
+    if(!await withConfirm(()=>{cur.sel=cur.sel.filter(i=>!rm.has(i)||(byId(i)&&byId(i).fixed&&vis(byId(i))))},
+      (a,r)=>'Deselezionare '+r.length+' opzioni? (le «sempre presenti» restano)',null,at))return;
     toast('Deselezionate '+(n0-cur.sel.length)+' opzioni (le «sempre presenti» restano)')}
   save();rCfg()}
 $('#bSelV').onclick=()=>selAll('vis',true);$('#bDesV').onclick=()=>selAll('vis',false);
@@ -383,9 +461,9 @@ $('#bSelA').onclick=()=>selAll('all',true);$('#bDesA').onclick=()=>selAll('all',
 $('#q1').oninput=$('#only').onchange=rCfg;
 try{$('#revv').value=localStorage.getItem('cfg_revv')==='all'?'all':'last'}catch(e){}
 $('#revv').onchange=()=>{try{localStorage.setItem('cfg_revv',$('#revv').value)}catch(e){}rCfg()};
-$('#list').onclick=e=>{
+$('#list').onclick=async e=>{
   const ub=e.target.closest('button[data-up]');
-  if(ub){const nw=byId(ub.dataset.up);if(nw){addSel(nw);save();rCfg();toast('Passata alla rev. '+revTxt(nw)+' di '+(nw.sig||nw.opz))}return}
+  if(ub){const nw=byId(ub.dataset.up);if(nw){if(!await withConfirm(()=>addSel(nw),()=>'Passare alla rev. '+revTxt(nw)+' di '+(nw.sig||nw.opz)+'?',nw.id,ub.closest('tr')))return;save();rCfg();toast('Passata alla rev. '+revTxt(nw)+' di '+(nw.sig||nw.opz))}return}
   const tr=e.target.closest('tr[data-id]');if(!tr||e.target.matches('input'))return;tr.querySelector('input').click()};
 const prog=m=>{const d=String(m||'').replace(/\D/g,'');return d&&d.length<=8?'01'+d.padStart(8,'0'):''};
 $('#nMat').oninput=()=>{$('#nProg').value=prog($('#nMat').value)};
@@ -462,8 +540,8 @@ function applyFixed(){
 function backupAll(){
   const modelli={};let ns=0;
   Object.keys(db.models).forEach(k=>{const S=db.models[k];modelli[k]={opts:S.opts,saved:S.saved||[],seeded:!!S.seeded};ns+=(S.saved||[]).length});
-  dl('BackupConfiguratore_'+stamp()+'.json',JSON.stringify({tipo:'backup',versione:1,creato:new Date().toISOString(),attivo:db.active,modelli},null,1),'application/json');
-  toast('Backup scaricato: '+Object.keys(modelli).length+' modelli, '+ns+' configurazioni salvate')}
+  dl('BackupConfiguratore_'+stamp()+'.json',JSON.stringify({tipo:'backup',versione:1,creato:new Date().toISOString(),attivo:db.active,modelli},null,1),'application/json','Backup salvato: '+Object.keys(modelli).length+' modelli, '+ns+' configurazioni salvate');
+  }
 $('#bBkAll').onclick=backupAll;
 $('#mImpBk').onclick=()=>$('#fiBk').click();
 $('#fiBk').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -504,11 +582,11 @@ $('#ot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
 $('#ot').ondblclick=e=>{const tr=e.target.closest('tr[data-r]');if(tr&&!e.target.closest('button'))goto(tr.dataset.k,()=>openRO(+tr.dataset.r))};
 $('#oClose').onclick=()=>$('#dopen').close();
 $('#bOpenD').onclick=()=>{$('#qo').value='';rOpen();$('#dopen').showModal()};
-const COLS=['N. riga','N. opzione','Sigla opz.','Rev.','Descrizione','Descrizione PE2','Note opzione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'];
+const COLS=['N. riga','Rif.OI','N. opzione','Sigla opz.','Rev.','Descrizione','Descrizione PE2','Note opzione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'];
 function rows(){const g=getOut(),m=g.meta;
   return[['LISTA OPZIONI ELETTRICHE'],['Macchina:',m.macchina],['Matricola:',m.matricola],['Progetto:',m.progetto],['Aggiornamento:',m.data],['Norma:',NL[m.norma]],
   ['Cliente:',m.cliente],['Sede sociale:',m.sede],['Destinazione:',m.dest],['Ricambi elettrici standard:',yn(m.rsStd)],['Ricambi elettrici 4000h:',yn(m.rs4000)],['Lingua targhe:',lgt(m)],['Layout impianto:',m.layout],['Tensione linea:',tent(m)],[],COLS,
-  ...g.rows.map((r,i)=>[i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm])]}
+  ...g.rows.map((r,i)=>[i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm])]}
 $('#bCsv').onclick=()=>{
   const t=rows().map(r=>r.map(c=>{if(c&&c.t!==undefined)return'="'+c.t+'"';c=String(c==null?'':c);return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
   dl((getOut().meta.macchina+'_'+(getOut().meta.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.csv','\ufeff'+t,'text/csv;charset=utf-8')};
@@ -524,7 +602,7 @@ function zip(files){
   const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function xlsxBlob(R,o){
-  o=Object.assign({hdr:7,W:[8,12,12,7,42,36,40,16,16,30,20,20],name:'Configurazione',c0:true},o||{});
+  o=Object.assign({hdr:7,W:[8,16,12,12,7,42,36,40,16,30,20,20],name:'Configurazione',c0:true},o||{});
   const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const L=i=>String.fromCharCode(65+i);
   const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -579,30 +657,30 @@ function pg1(g,title){const m=g.meta;
   return'<h2>'+title+' · '+esc(m.macchina)+'</h2><table class="gen"><tr><th colspan="2">Dati generali della configurazione</th></tr>'+genData(m).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>'
    +'<p class="cnt">Opzioni selezionate: '+g.rows.length+'</p>'+g.W.map(w=>'<p>⚠ '+esc(w)+'</p>').join('')+(g.ro&&g.rows.some(r=>r.stt)?'<p>⚠ '+esc(sumStt(g.rows))+'</p>':'')}
 function opHtml(g){const m=g.meta,R=g.rows,ro=g.ro,
-  w=['13mm','17mm','22mm','12mm','','22mm','21mm','32mm','29mm','29mm'].concat(ro?['38mm']:[]),
-  b=['N. riga','N. opz.','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'].concat(ro?['Catalogo']:[]);
+  w=['13mm','22mm','17mm','22mm','12mm','','21mm','32mm','29mm','29mm'].concat(ro?['38mm']:[]),
+  b=['N. riga','Rif.OI','N. opz.','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'].concat(ro?['Catalogo']:[]);
   return'<h3>Lista opzioni · '+esc(m.macchina)+' · Matr. '+esc(m.matricola||'—')+' · Progetto '+esc(m.progetto||'—')+'</h3><table class="opl"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
-   +R.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(ro?'<td>'+(r.stt?'⚠ '+esc(r.stt):'✓')+'</td>':'')+'</tr>').join('')+'</tbody></table>'}
+   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd"')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(ro?'<td>'+(r.stt?'⚠ '+esc(r.stt):'✓')+'</td>':'')+'</tr>').join('')+'</tbody></table>'}
 function printDoc(html){$('#chk').innerHTML=html;document.body.classList.add('chk');
   const done=()=>{document.body.classList.remove('chk');window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);window.print()}
 function chkHtml(){
-  const g=getOut(),R=g.rows,b=['Presente','N. riga','N. opz.','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
-  w=['27mm','13mm','17mm','18mm','10.5mm','','21mm','19mm','28mm','28mm','28mm','22mm'];
+  const g=getOut(),R=g.rows,b=['Presente','N. riga','Rif.OI','N. opz.','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
+  w=['27mm','13mm','21mm','17mm','18mm','10.5mm','','19mm','28mm','28mm','28mm','22mm'];
   return pg1(g,'Lista di controllo')+'<div class="pg2"><h3>Lista di controllo · '+esc(g.meta.macchina)+' · Matr. '+esc(g.meta.matricola||'—')+'</h3>'
    +'<table class="ck"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
-   +R.map((r,i)=>'<tr><td class="yn"><span class="bx"></span>Sì<span class="bx"></span>No</td><td>'+(i+1)+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td><td></td></tr>').join('')
+   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd"')+'><td class="yn"><span class="bx"></span>Sì<span class="bx"></span>No</td><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td><td></td></tr>').join('')
    +'</tbody></table></div>'}
 const GEN=(m)=>({R:[['DATI GENERALI'],[],['Dato','Valore'],...genData(m)],name:'Dati generali',o:{hdr:2,W:[34,60],c0:false,nf:true}});
 $('#bXlsx').onclick=()=>{const g=getOut(),m=g.meta;
-  const O=[['LISTA OPZIONI ELETTRICHE · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],COLS,...g.rows.map((r,i)=>[i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm])];
+  const O=[['LISTA OPZIONI ELETTRICHE · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],COLS,...g.rows.map((r,i)=>[i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm])];
   dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.xlsx',xlsxBlob(O,{hdr:2,name:'Lista opzioni',G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
 $('#bChkX').onclick=()=>{
   const g=getOut();if(!g.rows.length){toast('Nessuna opzione selezionata');return}
   const m=g.meta;
-  const O=[['LISTA DI CONTROLLO · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],['Presente','N. riga','N. opzione','Sigla opz.','Rev.','Descrizione','Rif.OI','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
-    ...g.rows.map((r,i)=>['',i+1,{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.oi||'',r.utm||'',r.dutm||'',r.code,r.dm,''])];
-  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'_controllo.xlsx',xlsxBlob(O,{hdr:2,W:[11,8,11,12,6,40,16,14,32,20,20,28],name:'Lista di controllo',ht:30,dv:true,G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+  const O=[['LISTA DI CONTROLLO · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],['Presente','N. riga','Rif.OI','N. opzione','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
+    ...g.rows.map((r,i)=>['',i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.utm||'',r.dutm||'',r.code,r.dm,''])];
+  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'_controllo.xlsx',xlsxBlob(O,{hdr:2,W:[11,8,16,11,12,6,40,14,32,20,20,28],name:'Lista di controllo',ht:30,dv:true,G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
 $('#bChk').onclick=()=>{
   if(!getOut().rows.length){toast('Nessuna opzione selezionata');return}
   $('#chk').innerHTML=chkHtml();document.body.classList.add('chk');
@@ -614,8 +692,8 @@ let lastL=[],ins=null;
 function rCat(){
   const q=$('#q2').value.toLowerCase(),n=$('#fn').value;
   const L=st.opts.filter(o=>(!n||(n==='-'?!(o.dn||o.dnul||o.dnt):o[n]))&&(JSON.stringify(o)+' '+modsOf(o).join(' ')).toLowerCase().includes(q));
-  $('#ct').innerHTML='<tr><th></th><th>N. riga</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Rif.OI</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
-  +L.map(o=>'<tr><td style="white-space:nowrap"><button class="btn" data-e="'+o.id+'" title="Modifica">✎</button> <button class="btn" data-x="'+o.id+'" title="Elimina">✕</button> <button class="btn" data-v="'+o.id+'" title="Crea nuova revisione">⟳</button> <button class="btn" data-i="'+o.id+'" title="Inserisci sotto">✚</button> <button class="btn" data-u="'+o.id+'" title="Sposta su">▲</button> <button class="btn" data-d="'+o.id+'" title="Sposta giù">▼</button></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map(v=>'<td>'+hl(v,q)+'</td>').join('')+'</tr>').join('');
+  $('#ct').innerHTML='<tr><th></th><th>N. riga</th><th>Rif.OI</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
+  +L.map(o=>'<tr><td style="white-space:nowrap"><button class="btn" data-e="'+o.id+'" title="Modifica">✎</button> <button class="btn" data-x="'+o.id+'" title="Elimina">✕</button> <button class="btn" data-v="'+o.id+'" title="Crea nuova revisione">⟳</button> <button class="btn" data-i="'+o.id+'" title="Inserisci sotto">✚</button> <button class="btn" data-u="'+o.id+'" title="Sposta su">▲</button> <button class="btn" data-d="'+o.id+'" title="Sposta giù">▼</button></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.oi,o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map(v=>'<td>'+hl(v,q)+'</td>').join('')+'</tr>').join('');
   lastL=L.map(o=>o.id);if(!st.opts.length)$('#ct').insertAdjacentHTML('beforeend','<tr><td colspan="12" class="mut">Catalogo vuoto: aggiungi la prima opzione con «+ Nuova opzione».</td></tr>');$('#cn').textContent=L.length+' di '+st.opts.length+' opzioni';
 }
 $('#q2').oninput=$('#fn').onchange=rCat;
@@ -633,19 +711,19 @@ function revise(id){
     S.opts.splice(Math.max(...f.map(x=>S.opts.indexOf(x)))+1,0,Object.assign(clone(src),{id:'o'+Date.now()+'_'+c,rev:mx+1}))});
   save();rCat();edit(n.id);toast('Nuova revisione '+revTxt(n)+' di «'+(n.sig||n.desc)+'» creata: modificala e salva')}
 function edit(id){eid=id;const o=id?byId(id):{opz:nextOpz()};
-  $('#df').innerHTML=F.map(([k,l,t,w])=>t==='mods'?modsBlock(id,o):'<label class="f'+(w?' w':'')+'"'+(k==='sig'&&!id?' style="position:relative"':'')+'>'
+  $('#df').innerHTML=F.map(([k,l,t,w])=>t==='mods'?modsBlock(id,o):'<label class="f'+(w?' w':'')+'"'+(k==='sig'?' style="position:relative"':'')+'>'
    +(t==='chk'?'<span style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" name="'+k+'" style="width:auto"'+(o[k]?' checked':'')+'>'+l+'</span>'
-   :l+(Array.isArray(t)?'<select name="'+k+'">'+t.map(v=>'<option'+(v===(o[k]||'')?' selected':'')+'>'+v+'</option>').join('')+'</select>':t==='ta'?'<textarea name="'+k+'" rows="2">'+esc(o[k])+'</textarea>':'<input name="'+k+'" value="'+esc(o[k])+'"'+(k==='sig'&&!id?' autocomplete="off" placeholder="Cerca tra i modelli o digita una nuova sigla"':'')+'>'))
-   +(k==='sig'&&!id?'<div class="sgl" id="sgl" hidden></div>':'')+'</label>').join('');
+   :l+(Array.isArray(t)?'<select name="'+k+'">'+t.map(v=>'<option'+(v===(o[k]||'')?' selected':'')+'>'+v+'</option>').join('')+'</select>':t==='ta'?'<textarea name="'+k+'" rows="2">'+esc(o[k])+'</textarea>':'<input name="'+k+'" value="'+esc(o[k])+'"'+(k==='sig'?' autocomplete="off" placeholder="Cerca tra i modelli o digita una nuova sigla"':'')+'>'))
+   +(k==='sig'?'<div class="sgl" id="sgl" hidden></div>':'')+'</label>').join('');
   if(id)$('#df').insertAdjacentHTML('afterbegin','<div class="w" style="color:var(--mut)">Revisione '+revTxt(byId(id))+(latestOf(byId(id))===byId(id)?' · ultima':'')+'</div>');
   $('#df [name=opz]').maxLength=5;
   $('#df [name=dnt]').closest('label').title='Distinta universale: valida sia per CE sia per UL';
-  if(!id)initSig();
+  initSig(id?byId(id).opz:null);
   $('#dlg').showModal()}
-function initSig(){
+function initSig(fam){
   const inp=$('#df [name=sig]'),box=$('#sgl'),dsc=$('#df [name=desc]');let L=[],skip=false;
   const show=()=>{
-    const q=inp.value.trim().toLowerCase(),here=new Set(st.opts.map(o=>(o.sig||'').trim().toLowerCase())),seen=new Set();L=[];
+    const q=inp.value.trim().toLowerCase(),here=new Set(st.opts.filter(o=>fam==null||o.opz!==fam).map(o=>(o.sig||'').trim().toLowerCase())),seen=new Set();L=[];
     Object.keys(db.models).forEach(m=>db.models[m].opts.forEach(o=>{
       const s=(o.sig||'').trim();if(!s||s==='-')return;
       const key=s.toLowerCase()+'|'+o.desc;if(seen.has(key))return;seen.add(key);
@@ -709,8 +787,10 @@ $('#bRst').onclick=()=>{if(confirm('Ripristinare la lista originale? Le modifich
 
 document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.classList.toggle('on',x===b));
-  $('#cfg').hidden=b.dataset.t!=='cfg';$('#cat').hidden=b.dataset.t!=='cat';
-  if(b.dataset.t==='cat')rCat();else rCfg()});
+  $('#cfg').hidden=b.dataset.t!=='cfg';$('#cat').hidden=b.dataset.t!=='cat';$('#set').hidden=b.dataset.t!=='set';
+  if(b.dataset.t==='cat')rCat();else if(b.dataset.t==='cfg')rCfg()});
+document.querySelectorAll('[data-set]').forEach(c=>{c.checked=!!SET[c.dataset.set];
+  c.onchange=()=>{SET[c.dataset.set]=c.checked;try{localStorage.setItem('cfg_set',JSON.stringify(SET))}catch(e){}toast('Impostazione salvata')}});
 function rMod(){$('#mod').innerHTML=Object.keys(db.models).map(n=>{const a=allModels(n);return'<option value="'+esc(n)+'"'+(n===db.active?' selected':'')+'>'+esc(a.length>1?n+' ('+a.join(', ')+')':n)+'</option>'}).join('')}
 function useModel(n){
   db.active=n;st=db.models[n];cur=st.cur;if(!cur.macchina||!allModels(n).some(x=>x.toLowerCase()===cur.macchina.toLowerCase()))cur.macchina=n;view=null;setRO();
@@ -763,6 +843,14 @@ let dense=false;try{dense=localStorage.getItem('cfg_dens')==='1'}catch(e){}
 function setDens(){document.body.classList.toggle('dense',dense);document.querySelectorAll('.dens').forEach(b=>{b.textContent=dense?'Vista comoda':'Vista compatta'})}
 document.querySelectorAll('.dens').forEach(b=>b.onclick=()=>{dense=!dense;try{localStorage.setItem('cfg_dens',dense?'1':'0')}catch(e){}setDens()});
 setDens();
+(function(){const sp=$('#spl'),cols=sp.parentNode;
+  const set=p=>{if(p)cols.style.setProperty('--lw',p+'%');else cols.style.removeProperty('--lw')};
+  try{const v=parseFloat(localStorage.getItem('cfg_split'));if(v>=15&&v<=85)set(v)}catch(e){}
+  sp.onpointerdown=e=>{if(e.button)return;e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');document.body.classList.add('spl');let p=null;
+    sp.onpointermove=ev=>{const r=cols.getBoundingClientRect();p=Math.min(85,Math.max(15,(ev.clientX-r.left)/r.width*100)).toFixed(1);set(p)};
+    sp.onpointerup=sp.onpointercancel=()=>{sp.onpointermove=sp.onpointerup=sp.onpointercancel=null;sp.classList.remove('drag');document.body.classList.remove('spl');
+      if(p)try{localStorage.setItem('cfg_split',p)}catch(e){}}};
+  sp.ondblclick=()=>{set(null);try{localStorage.removeItem('cfg_split')}catch(e){}}})();
 useModel(db.active);
 if(renamed){toast(renamed+' sigle duplicate rinominate nel catalogo (es. TS2, TS3)')}
 </script></body></html>
