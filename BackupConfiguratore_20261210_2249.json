@@ -1,7 +1,7 @@
 {
  "tipo": "backup",
  "versione": 1,
- "creato": "2026-12-10T09:42:41.685Z",
+ "creato": "2026-12-10T21:49:33.864Z",
  "attivo": "SX2",
  "modelli": {
   "SX1": {
@@ -1421,7 +1421,7 @@
      "id": "o1796826968028",
      "oi": "1.13, 1.14",
      "opz": "00017",
-     "sig": "EVD",
+     "sig": "EDV",
      "desc": "Elevatore doppia vasca",
      "as400": "MAT.EL. OPZ.ELEV.DOPPIO SX2",
      "utm": "",
@@ -1625,7 +1625,7 @@
      "id": "o1796825220142",
      "oi": "5.13",
      "opz": "00005",
-     "sig": "CTPM",
+     "sig": "CTM",
      "desc": "Controllo temperatura preforma multiplo",
      "as400": "MAT.EL. OPZ.CONT.TEMP.MULT. SX2",
      "utm": "",
@@ -1914,7 +1914,7 @@
      "id": "o1796825139553",
      "oi": "",
      "opz": "00004",
-     "sig": "IES",
+     "sig": "IEE",
      "desc": "Interfacciamento safety con l'esterno",
      "as400": "MAT.EL. OPZ.EMERG.ESTERNE SXN",
      "utm": "",
