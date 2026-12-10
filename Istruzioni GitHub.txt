@@ -1,0 +1,13 @@
+Istruzioni GitHub
+
+Come completare l'invio in 2 passaggi
+
+Segui esattamente questi passaggi nella finestra che hai aperto a schermo:
+• Scrivi il messaggio del commit. Clicca nella casella di testo sopra il pulsante blu (dove ora si legge a metà Message (Ctrl+Enter to commit on...)
+ e scrivi una breve descrizione, ad esempio Aggiunto backup configuratore. Ricorda di non lasciarla vuota, altrimenti rischieresti di nuovo l'errore 500 visto all'inizio.
+• Clicca su Commit e poi su Sync Changes. Premi il pulsante blu ✓ Commit. Subito dopo il pulsante cambierà in Sync Changes 
+(oppure vedrai comparire un numero accanto alla freccia verso l'alto nella sezione Graph): cliccalo per spedire definitivamente il file su GitHub.
+
+come scaricare da GitHub
+da terminale git pull
+
