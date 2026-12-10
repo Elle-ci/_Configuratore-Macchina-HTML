@@ -546,7 +546,7 @@ function applyFixed(){
 function backupAll(){
   const modelli={};let ns=0;
   Object.keys(db.models).forEach(k=>{const S=db.models[k];modelli[k]={opts:S.opts,saved:S.saved||[],seeded:!!S.seeded};ns+=(S.saved||[]).length});
-  dl('BackupConfiguratore_'+stamp()+'.json',JSON.stringify({tipo:'backup',versione:1,creato:new Date().toISOString(),attivo:db.active,modelli},null,1),'application/json','Backup salvato: '+Object.keys(modelli).length+' modelli, '+ns+' configurazioni salvate');
+  dl('BackupConfiguratore_'+stamp()+'.json',JSON.stringify({tipo:'backup',versione:1,creato:new Date().toISOString(),attivo:db.active,modelli,impostazioni:Object.assign({},SET)},null,1),'application/json','Backup salvato: '+Object.keys(modelli).length+' modelli, '+ns+' configurazioni salvate e impostazioni');
   }
 $('#bBkAll').onclick=backupAll;
 $('#mImpBk').onclick=()=>$('#fiBk').click();
@@ -559,7 +559,13 @@ $('#fiBk').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileR
     names.forEach(k=>{const x=j.modelli[k],s=newState(k,fixOpz(mig(x.opts.map(o=>Object.assign({},o)))));
       s.saved=Array.isArray(x.saved)?x.saved:[];if(x.seeded)s.seeded=true;s.cur.open=false;m[k]=s});
     db.models=m;db.active=m[j.attivo]?j.attivo:names[0];view=null;expandMods();
-    useModel(db.active);toast('Backup importato: '+names.length+' modelli, '+ns+' configurazioni salvate')}catch(x){toast('File di backup non valido')}};
+    useModel(db.active);
+    let imp=false;const bs=j.impostazioni;
+    if(bs&&typeof bs==='object'&&confirm('Il backup contiene anche le impostazioni (scheda Impostazioni).\n\nRipristinare anche le impostazioni? Annulla per mantenere quelle attuali.')){
+      Object.keys(SET).forEach(k=>{if(typeof bs[k]==='boolean')SET[k]=bs[k]});
+      try{localStorage.setItem('cfg_set',JSON.stringify(SET))}catch(e){}
+      document.querySelectorAll('[data-set]').forEach(c=>c.checked=!!SET[c.dataset.set]);imp=true}
+    toast('Backup importato: '+names.length+' modelli, '+ns+' configurazioni salvate'+(imp?' e impostazioni':''))}catch(x){toast('File di backup non valido')}};
   r.readAsText(f);e.target.value=''};
 $('#bClose').onclick=closeCfg;
 $('#roClose').onclick=closeCfg;
