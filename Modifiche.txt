@@ -28,10 +28,7 @@ Se hai dubbi chiedi con questionario
 
 
 
-
-Aggiungi menu impostazioni nella colonna a sinistra
-Aggiungi impostazione su gruppo configuratore: richiedi conferma in fase di selezione
-Aggiungi impostazione su gruppo configuratore: richiedi conferma in fase di deselezione
+Anche nelle esportazioni excel evicenzia in rosso le righe delle opzioni con avviso
 se hai dubbi chiedi con questionario
 
 

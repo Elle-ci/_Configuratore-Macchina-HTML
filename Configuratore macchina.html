@@ -156,6 +156,7 @@ body.spl{cursor:col-resize;user-select:none}}
 <fieldset class="sgrp"><legend>Configuratore</legend>
 <label class="sopt"><input type="checkbox" data-set="confSel"><span><b>Richiedi conferma in fase di selezione</b><small>Chiede conferma prima di selezionare un’opzione (anche con «Seleziona tutte»), indicando le opzioni che verranno aggiunte o tolte di conseguenza.</small></span></label>
 <label class="sopt"><input type="checkbox" data-set="confDes"><span><b>Richiedi conferma in fase di deselezione</b><small>Chiede conferma prima di deselezionare un’opzione (anche con «Deseleziona tutte»).</small></span></label>
+<label class="sopt"><input type="checkbox" data-set="selAnyNorm"><span><b>«Seleziona/Deseleziona tutte le opzioni» indipendenti dalla normativa</b><small>Se attiva, «Seleziona tutte le opzioni del catalogo» e «Deseleziona tutte le opzioni» agiscono su tutto il catalogo, anche sulle opzioni senza distinta per la normativa corrente. Se disattiva, solo sulle opzioni valide per la normativa corrente. I comandi «(righe visibili)» seguono sempre la lista mostrata.</small></span></label>
 </fieldset></div></section>
 <section id="cat" hidden>
 <div class="card"><div class="bar">
@@ -193,6 +194,7 @@ body.spl{cursor:col-resize;user-select:none}}
 <label class="f">Layout impianto<select id="nLay"><option>Standard</option><option>Personalizzato</option></select></label>
 <label class="f">Tensione linea<select id="nTen"><option value="">—</option><option>230 V</option><option>400 V</option><option>415 V</option><option>440 V</option><option>460 V</option><option>480 V</option><option>Altro</option></select></label>
 <label class="f" id="nTeW" hidden>Specifica la tensione<input id="nTeO"></label>
+<label class="f">Frequenza<select id="nFrq"><option value="">—</option><option>50 Hz</option><option>60 Hz</option><option>50/60 Hz</option></select></label>
 </form>
 <div class="bar" style="margin:12px 0 0"><button class="btn p" id="nOk">Crea</button><button class="btn" id="nNo">Annulla</button></div></dialog>
 <input type="file" id="fiBk" accept=".json,application/json" hidden>
@@ -298,7 +300,7 @@ function delMsg(id){const o=byId(id),sh=o&&o.lid?modsOf(o).filter(c=>c!==db.acti
   return sh.length?'Eliminare l’opzione solo dal catalogo «'+db.active+'»? Resta valida per: '+sh.join(', '):'Eliminare l’opzione dal catalogo?'}
 
 /* ---- configurazione ---- */
-let SET={confSel:false,confDes:false};try{Object.assign(SET,JSON.parse(localStorage.getItem('cfg_set')||'{}'))}catch(e){}
+let SET={confSel:false,confDes:false,selAnyNorm:false};try{Object.assign(SET,JSON.parse(localStorage.getItem('cfg_set')||'{}'))}catch(e){}
 const optLbl=o=>((o.sig&&o.sig!=='-'?o.sig:o.opz)+' (rev. '+revTxt(o)+') – '+(o.desc||''));
 const lblList=ids=>{const L=ids.map(byId).filter(Boolean).map(o=>'  • '+optLbl(o));return(L.length>15?L.slice(0,15).concat(['  … e altre '+(L.length-15)]):L).join('\n')};
 /* esegue fn sulla selezione; se l'impostazione lo richiede chiede conferma e, se annullato, ripristina. Ritorna true se applicato */
@@ -347,27 +349,30 @@ function calc(){
   const base=parseInt(cur.xx,10),code={};let k=0;
   S.forEach(o=>{if(codeOf(o)){code[o.id]=isNaN(base)?'6P040000xxxx':'6P040000'+String(base+k).padStart(4,'0');k++}});
   const dm=o=>code[o.id]||'';
-  const W=[];
-  S.forEach(o=>reqs(o).forEach(s=>{if(!S.some(x=>x.sig===s))W.push('«'+o.sig+'» richiede «'+s+'», non selezionata')}));
-  const nd=S.filter(o=>!codeOf(o));
-  if(nd.length)W.push(nd.length+' opzioni senza distinta '+NL[cur.norma]+' (da codificare): '+nd.map(o=>o.sig||o.desc).join(', '));
-  st.opts.filter(o=>o.fixed&&!vis(o)).forEach(o=>W.push('«'+(o.sig||o.desc)+'» è sempre presente ma non disponibile per la norma '+NL[cur.norma]));
+  const W=[],WI=new Map(),wi=(o,t)=>{WI.set(o.id,(WI.has(o.id)?WI.get(o.id)+'; ':'')+t)};
+  const sd=o=>(o.sig&&o.sig!=='-'?'('+o.sig+')-':'')+(o.desc||''),
+    sdS=s=>{const r=st.opts.filter(x=>x.sig===s).reduce((a,x)=>!a||revOf(x)>revOf(a)?x:a,null);return r?sd(r):'('+s+')'};
+  S.forEach(o=>reqs(o).forEach(s=>{if(!S.some(x=>x.sig===s)){W.push(sd(o)+' richiede '+sdS(s)+', non selezionata');wi(o,'Richiede '+sdS(s)+', non selezionata')}}));
+  const nd=S.filter(o=>!codeOf(o));nd.forEach(o=>wi(o,'Opzione senza distinta'));
+  if(nd.length)W.push(nd.length+' opzioni senza distinta '+NL[cur.norma]+' (da codificare): '+nd.map(sd).join(', '));
+  st.opts.filter(o=>o.fixed&&!vis(o)).forEach(o=>W.push(sd(o)+' è sempre presente ma non disponibile per la norma '+NL[cur.norma]));
   const sg=o=>(o.sig||'').trim().toLowerCase(),inc=o=>(o.inc||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),pairs=new Set();
-  S.forEach(a=>S.forEach(b=>{if(a!==b&&inc(a).includes(sg(b))){const k=[a.id,b.id].sort().join('|');if(!pairs.has(k)){pairs.add(k);W.push('«'+a.sig+'» è incompatibile con «'+b.sig+'»')}}}));
-  return{S,dm,W};
+  S.forEach(a=>S.forEach(b=>{if(a!==b&&inc(a).includes(sg(b))){const k=[a.id,b.id].sort().join('|');if(!pairs.has(k)){pairs.add(k);W.push(sd(a)+' è incompatibile con '+sd(b));wi(a,'Incompatibile con '+sd(b));wi(b,'Incompatibile con '+sd(a))}}}));
+  return{S,dm,W,WI};
 }
 function snap(c){
   const S=st.opts.filter(o=>(c.sel||[]).includes(o.id)),base=parseInt(c.xx,10);let k=0;
   const rows=S.map(o=>{const code=codeFor(o,c.norma);let dm='';
     if(code){dm=isNaN(base)?'6P040000xxxx':'6P040000'+String(base+k).padStart(4,'0');k++}
     return{id:o.id,sig:o.sig,opz:o.opz,desc:o.desc,pe2:pe2For(o,c.norma),note:o.note,oi:o.oi||'',utm:o.utm||'',dutm:o.dutm||'',rev:revTxt(o),code,dm}});
-  return{macchina:c.macchina,matricola:c.matricola,progetto:c.progetto,data:c.data,norma:c.norma,xx:c.xx,cliente:c.cliente||'',sede:c.sede||'',dest:c.dest||'',rsStd:c.rsStd===undefined?undefined:!!c.rsStd,rs4000:c.rs4000===undefined?undefined:!!c.rs4000,lingua:c.lingua,linguaAltro:c.linguaAltro||'',layout:c.layout,tensione:c.tensione,tensioneAltro:c.tensioneAltro||'',at:new Date().toISOString().slice(0,10),ts:new Date().toISOString(),rows}}
+  return{macchina:c.macchina,matricola:c.matricola,progetto:c.progetto,data:c.data,norma:c.norma,xx:c.xx,cliente:c.cliente||'',sede:c.sede||'',dest:c.dest||'',rsStd:c.rsStd===undefined?undefined:!!c.rsStd,rs4000:c.rs4000===undefined?undefined:!!c.rs4000,lingua:c.lingua,linguaAltro:c.linguaAltro||'',layout:c.layout,tensione:c.tensione,tensioneAltro:c.tensioneAltro||'',freq:c.freq||'',at:new Date().toISOString().slice(0,10),ts:new Date().toISOString(),rows}}
 const find=r=>st.opts.find(x=>x.id===r.id)||st.opts.find(x=>x.opz===r.opz&&(r.rev===undefined||revTxt(x)===r.rev))||st.opts.find(x=>x.opz===r.opz);
 function getOut(){
   if(view){const f=view.f;return{ro:true,meta:f,rows:f.rows.map((r,i)=>Object.assign({},r,{stt:view.stt[i]})),W:[]}}
-  const{S,dm,W}=calc();
-  return{ro:false,meta:{macchina:cur.macchina,matricola:cur.matricola,progetto:cur.progetto,data:cur.data,norma:cur.norma,cliente:cur.cliente,sede:cur.sede,dest:cur.dest,rsStd:cur.rsStd,rs4000:cur.rs4000,lingua:cur.lingua,linguaAltro:cur.linguaAltro,layout:cur.layout,tensione:cur.tensione,tensioneAltro:cur.tensioneAltro},
-    rows:S.map(o=>({id:o.id,sig:o.sig,opz:o.opz,desc:o.desc,pe2:pe2(o),note:o.note,oi:o.oi||'',utm:o.utm||'',dutm:o.dutm||'',rev:revTxt(o),code:codeOf(o),dm:dm(o)})),W}}
+  const{S,dm,W,WI}=calc();
+  return{ro:false,meta:{macchina:cur.macchina,matricola:cur.matricola,progetto:cur.progetto,data:cur.data,norma:cur.norma,cliente:cur.cliente,sede:cur.sede,dest:cur.dest,rsStd:cur.rsStd,rs4000:cur.rs4000,lingua:cur.lingua,linguaAltro:cur.linguaAltro,layout:cur.layout,tensione:cur.tensione,tensioneAltro:cur.tensioneAltro,freq:cur.freq},
+    rows:S.map(o=>({id:o.id,sig:o.sig,opz:o.opz,desc:o.desc,pe2:pe2(o),note:o.note,oi:o.oi||'',utm:o.utm||'',dutm:o.dutm||'',rev:revTxt(o),code:codeOf(o),dm:dm(o),w:WI.get(o.id)||''})),W}}
+const isW=r=>!r.code||!!r.w||!!r.stt,wTxt=r=>r.w||[r.code?'':'Opzione senza distinta',r.stt||''].filter(Boolean).join('; ');
 const sumStt=R=>{const a=R.filter(r=>r.stt==='non più in catalogo').length,b=R.filter(r=>r.stt&&r.stt!=='non più in catalogo').length;
   return[a&&a+' non più in catalogo',b&&b+(b>1?' modificate':' modificata')+' dopo il salvataggio'].filter(Boolean).join(', ')};
 const yn=v=>v===undefined?'':(v?'Sì':'No');
@@ -375,7 +380,7 @@ const tent=m=>m.tensione==='Altro'&&m.tensioneAltro?'Altro: '+m.tensioneAltro:(m
 const lgt=m=>m.lingua==='Altro'&&m.linguaAltro?'Altro: '+m.linguaAltro:(m.lingua||'');
 function metaP(m){const a=[],b=[];
   if(m.cliente)a.push('Cliente: '+m.cliente);if(m.sede)a.push('Sede sociale: '+m.sede);if(m.dest)a.push('Destinazione: '+m.dest);
-  if(m.rsStd!==undefined)b.push('Ricambi elettrici standard: '+yn(m.rsStd));if(m.rs4000!==undefined)b.push('Ricambi elettrici 4000h: '+yn(m.rs4000));if(m.lingua)b.push('Lingua targhe: '+lgt(m));if(m.layout)b.push('Layout impianto: '+m.layout);if(m.tensione)b.push('Tensione linea: '+tent(m));
+  if(m.rsStd!==undefined)b.push('Ricambi elettrici standard: '+yn(m.rsStd));if(m.rs4000!==undefined)b.push('Ricambi elettrici 4000h: '+yn(m.rs4000));if(m.lingua)b.push('Lingua targhe: '+lgt(m));if(m.layout)b.push('Layout impianto: '+m.layout);if(m.tensione)b.push('Tensione linea: '+tent(m));if(m.freq)b.push('Frequenza: '+m.freq);
   return[a,b].filter(x=>x.length).map(x=>'<p class="mut" style="margin:4px 0">'+x.map(esc).join(' · ')+'</p>').join('')}
 function rOut(){
   if(!view&&cur.open===false){$('#out').innerHTML='<p class="mut">Nessuna configurazione aperta.<br>Usa «Configurazione ▾» → «Nuova…» oppure «Apri…».</p>';return}
@@ -384,7 +389,7 @@ function rOut(){
    +g.W.map(w=>'<div class="wr">⚠ '+esc(w)+'</div>').join('')
    +(g.ro?(R.some(r=>r.stt)?'<div class="wr">⚠ '+esc(sumStt(R))+'</div>':'<div class="okb">✓ Tutte le opzioni coincidono con il catalogo attuale</div>'):'')
    +(R.length?'<div class="tw"><table><tr><th>N. riga</th><th>Rif.OI</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta neutra</th><th>Distinta macchina</th>'+(g.ro?'<th>Catalogo</th>':'')+'</tr>'
-   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd" title="Opzione senza distinta"')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(g.ro?'<td>'+(r.stt?'<span style="color:var(--wr)">⚠ '+esc(r.stt)+'</span>':'✓')+'</td>':'')+'</tr>').join('')+'</table></div>':'<p class="mut">Nessuna opzione selezionata.</p>')
+   +R.map((r,i)=>'<tr'+(isW(r)?' class="nd" title="'+esc(wTxt(r))+'"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(g.ro?'<td>'+(r.stt?'<span style="color:var(--wr)">⚠ '+esc(r.stt)+'</span>':'✓')+'</td>':'')+'</tr>').join('')+'</table></div>':'<p class="mut">Nessuna opzione selezionata.</p>')
    +'<p class="mut">'+R.length+(R.length===1?(g.ro?' opzione nella copia salvata':' opzione selezionata'):(g.ro?' opzioni nella copia salvata':' opzioni selezionate'))+'</p>';
 }
 function setRO(){
@@ -416,7 +421,7 @@ function editFrom(i){
   if(miss.length)msg.push('non più in catalogo, verranno rimosse: '+miss.join(', '));
   if(chg.length)msg.push('modificate nel catalogo, userai i dati attuali: '+chg.join(', '));
   if(msg.length&&!confirm('Modifica della configurazione «'+e.name+'»\n\nOpzioni '+msg.join('\n\nOpzioni ')+'\n\nContinuare?'))return;
-  Object.assign(cur,{matricola:f.matricola,progetto:f.progetto,data:f.data,norma:f.norma==='T'?'CE':f.norma,xx:f.xx,macchina:f.macchina||cur.macchina,cliente:f.cliente||'',sede:f.sede||'',dest:f.dest||'',rsStd:!!f.rsStd,rs4000:!!f.rs4000,lingua:f.lingua||'Italiano',linguaAltro:f.linguaAltro||'',layout:f.layout||'Standard',tensione:f.tensione||'',tensioneAltro:f.tensioneAltro||'',sel:f.rows.map(r=>find(r)).filter(Boolean).map(o=>o.id),cname:e.name,open:true});
+  Object.assign(cur,{matricola:f.matricola,progetto:f.progetto,data:f.data,norma:f.norma==='T'?'CE':f.norma,xx:f.xx,macchina:f.macchina||cur.macchina,cliente:f.cliente||'',sede:f.sede||'',dest:f.dest||'',rsStd:!!f.rsStd,rs4000:!!f.rs4000,lingua:f.lingua||'Italiano',linguaAltro:f.linguaAltro||'',layout:f.layout||'Standard',tensione:f.tensione||'',tensioneAltro:f.tensioneAltro||'',freq:f.freq||'',sel:f.rows.map(r=>find(r)).filter(Boolean).map(o=>o.id),cname:e.name,open:true});
   if($('#dopen').open)$('#dopen').close();view=null;setRO();fill();save();rCfg();toast('Configurazione aperta in modifica')}
 let lastCfgL=[];
 function rCfg(){
@@ -426,11 +431,11 @@ function rCfg(){
   const prevOf=o=>allRev||latestOf(o)!==o?null:(cur.sel.map(byId).find(x=>x&&x.opz===o.opz&&x!==o)||null);
   const shown=o=>allRev||latestOf(o)===o||(cur.sel.includes(o.id)&&!vis(latestOf(o)));
   const L=st.opts.filter(o=>vis(o)&&shown(o)&&(!only||cur.sel.includes(o.id)||prevOf(o))&&[o.desc,o.sig,o.opz,o.as400,o.note,modsOf(o).join(', '),o.oi,o.utm,o.dutm,o.dn,o.dnul,o.dnt].join(' ').toLowerCase().includes(q));
-  lastCfgL=L.map(o=>o.id);
+  lastCfgL=L.map(o=>o.id);const WI=view?new Map():calc().WI;
   $('#list').innerHTML='<tr><th></th><th>N. riga</th><th>Rif.OI</th><th>N. opz.</th><th>Sigla opz.</th><th>Rev.</th><th>Descrizione</th><th>Descrizione PE2</th><th>Note opzione</th><th>Modelli validi</th><th>Codice UTM</th><th>Descrizione UTM</th><th>Distinta CE</th><th>Distinta UL</th><th>Distinta UNIV</th><th>Richiede</th><th>Incompatibile con</th><th>Sempre pres.</th></tr>'
    +(L.map(o=>{const on=cur.sel.includes(o.id),pv=prevOf(o);
-     const cl=(on?'on ':'')+(codeOf(o)?'':'nd');
-     return'<tr data-id="'+o.id+'"'+(cl.trim()?' class="'+cl.trim()+'"':'')+(codeOf(o)?'':' title="Opzione senza distinta"')+'><td><input type="checkbox" data-id="'+o.id+'"'+(on?' checked':'')+(o.fixed&&on?' disabled title="Sempre presente"':'')+'></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.oi,o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map((v,k)=>'<td>'+hl(v,q)+(k===4&&pv?'<div class="rvl">⚠ Selezionata la rev. '+revTxt(pv)+' <button class="btn" data-up="'+o.id+'">Passa alla rev. '+revTxt(o)+'</button></div>':'')+'</td>').join('')+'</tr>'}).join('')
+     const wt=!codeOf(o)?'Opzione senza distinta':on?WI.get(o.id)||'':'',cl=(on?'on ':'')+(wt?'nd':'');
+     return'<tr data-id="'+o.id+'"'+(cl.trim()?' class="'+cl.trim()+'"':'')+(wt?' title="'+esc(wt)+'"':'')+'><td><input type="checkbox" data-id="'+o.id+'"'+(on?' checked':'')+(o.fixed&&on?' disabled title="Sempre presente"':'')+'></td><td>'+(st.opts.indexOf(o)+1)+'</td>'+[o.oi,o.opz,o.sig,revTxt(o),o.desc,o.as400,o.note,modsOf(o).join(', '),o.utm,o.dutm,o.dn,o.dnul,o.dnt,o.req,o.inc,o.fixed?'✓':''].map((v,k)=>'<td>'+hl(v,q)+(k===4&&pv?'<div class="rvl">⚠ Selezionata la rev. '+revTxt(pv)+' <button class="btn" data-up="'+o.id+'">Passa alla rev. '+revTxt(o)+'</button></div>':'')+'</td>').join('')+'</tr>'}).join('')
    ||'<tr><td colspan="12" class="mut">Nessuna opzione.</td></tr>');
   lw.scrollTop=sy;lw.scrollLeft=sx;
   rOut();
@@ -443,7 +448,8 @@ $('#list').onchange=async e=>{const o=byId(e.target.dataset.id);if(!o)return;
 async function selAll(scope,on){
   if(view||cur.open===false)return;
   const at=$('#left [data-dd]');
-  const pool=scope==='all'?st.opts.filter(vis):lastCfgL.map(byId).filter(Boolean);
+  const any=scope==='all'&&SET.selAnyNorm,ok=o=>any||vis(o);
+  const pool=scope==='all'?st.opts.filter(ok):lastCfgL.map(byId).filter(Boolean);
   if(on){
     const best=new Map();pool.forEach(o=>{const b=best.get(o.opz);if(!b||revOf(o)>revOf(b))best.set(o.opz,o)});
     let n=0;
@@ -452,7 +458,7 @@ async function selAll(scope,on){
     toast(n?'Selezionate '+n+' opzioni':'Nessuna nuova opzione da selezionare')}
   else{
     const rm=new Set(pool.map(o=>o.id)),n0=cur.sel.length;
-    if(!await withConfirm(()=>{cur.sel=cur.sel.filter(i=>!rm.has(i)||(byId(i)&&byId(i).fixed&&vis(byId(i))))},
+    if(!await withConfirm(()=>{cur.sel=cur.sel.filter(i=>!rm.has(i)||(byId(i)&&byId(i).fixed&&ok(byId(i))))},
       (a,r)=>'Deselezionare '+r.length+' opzioni? (le «sempre presenti» restano)',null,at))return;
     toast('Deselezionate '+(n0-cur.sel.length)+' opzioni (le «sempre presenti» restano)')}
   save();rCfg()}
@@ -475,12 +481,12 @@ function openNew(mode){
   const sel=mode==='new'?(cur.macchina||db.active):cur.macchina;
   $('#nMod').innerHTML=Object.keys(db.models).flatMap(c=>allModels(c)).map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('');
   $('#nMod').disabled=mode!=='new';
-  const c=mode==='new'?{matricola:'',progetto:'',data:new Date().toISOString().slice(0,10),norma:cur.norma,xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:''}:cur;
+  const c=mode==='new'?{matricola:'',progetto:'',data:new Date().toISOString().slice(0,10),norma:cur.norma,xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:'',freq:''}:cur;
   $('#nMat').value=c.matricola;$('#nProg').value=prog(c.matricola)||c.progetto||'';$('#nDt').value=c.data;$('#nNrm').value=c.norma;$('#nXx').value=c.xx;
   $('#nCli').value=c.cliente||'';$('#nSede').value=c.sede||'';$('#nDest').value=c.dest||'';
   $('#nRs').checked=!!c.rsStd;$('#nR4').checked=!!c.rs4000;$('#nLg').value=c.lingua||'Italiano';$('#nLgO').value=c.linguaAltro||'';
   $('#nLgW').hidden=$('#nLg').value!=='Altro';
-  $('#nLay').value=c.layout||'Standard';$('#nTen').value=c.tensione||'';$('#nTeO').value=c.tensioneAltro||'';$('#nTeW').hidden=$('#nTen').value!=='Altro';
+  $('#nLay').value=c.layout||'Standard';$('#nTen').value=c.tensione||'';$('#nTeO').value=c.tensioneAltro||'';$('#nTeW').hidden=$('#nTen').value!=='Altro';$('#nFrq').value=c.freq||'';
   $('#dnew').showModal()}
 $('#nTen').onchange=()=>{$('#nTeW').hidden=$('#nTen').value!=='Altro'};
 $('#nLg').onchange=()=>{$('#nLgW').hidden=$('#nLg').value!=='Altro'};
@@ -491,7 +497,7 @@ $('#nOk').onclick=()=>{
   const d={matricola:$('#nMat').value.trim(),progetto:prog($('#nMat').value),data:$('#nDt').value||new Date().toISOString().slice(0,10),norma:$('#nNrm').value,xx:$('#nXx').value.trim(),
     cliente:$('#nCli').value.trim(),sede:$('#nSede').value.trim(),dest:$('#nDest').value.trim(),rsStd:$('#nRs').checked,rs4000:$('#nR4').checked,
     lingua:$('#nLg').value,linguaAltro:$('#nLg').value==='Altro'?$('#nLgO').value.trim():'',
-    layout:$('#nLay').value,tensione:$('#nTen').value,tensioneAltro:$('#nTen').value==='Altro'?$('#nTeO').value.trim():''};
+    layout:$('#nLay').value,tensione:$('#nTen').value,tensioneAltro:$('#nTen').value==='Altro'?$('#nTeO').value.trim():'',freq:$('#nFrq').value};
   if(d.matricola.replace(/\D/g,'').length>8){toast('La matricola può avere al massimo 8 cifre');return}
   if(d.xx&&!/^\d{1,4}$/.test(d.xx)){toast('Il codice xxxx deve avere da 1 a 4 cifre');return}
   if(d.xx)d.xx=d.xx.padStart(4,'0');
@@ -524,14 +530,14 @@ $('#mSaveAs').onclick=()=>{
   saveAs(n)};
 $('#bEdit').onclick=()=>{if(view)editFrom(view.i)};
 $('#roEdit').onclick=()=>{if(view)editFrom(view.i)};
-const sigOf=c=>JSON.stringify([c.macchina||'',c.matricola||'',c.progetto||'',c.data||'',c.norma||'',c.xx||'',c.cliente||'',c.sede||'',c.dest||'',!!c.rsStd,!!c.rs4000,c.lingua||'',c.linguaAltro||'',c.layout||'',c.tensione||'',c.tensioneAltro||'',[...(c.sel||[])].sort()]);
+const sigOf=c=>JSON.stringify([c.macchina||'',c.matricola||'',c.progetto||'',c.data||'',c.norma||'',c.xx||'',c.cliente||'',c.sede||'',c.dest||'',!!c.rsStd,!!c.rs4000,c.lingua||'',c.linguaAltro||'',c.layout||'',c.tensione||'',c.tensioneAltro||'',c.freq||'',[...(c.sel||[])].sort()]);
 function dirty(){
   const e=cur.cname&&st.saved.find(s=>s.name===cur.cname);
   if(e)return sigOf(e.cfg)!==sigOf(cur);
   return cur.open!==false&&cur.sel.some(i=>!(byId(i)||{}).fixed)}
 function closeCfg(){
   if(dirty()&&!confirm('La configurazione ha modifiche non salvate. Chiudere comunque?'))return;
-  view=null;Object.assign(cur,{matricola:'',progetto:'',xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:'',sel:[],cname:null,open:false});
+  view=null;Object.assign(cur,{matricola:'',progetto:'',xx:'',cliente:'',sede:'',dest:'',rsStd:false,rs4000:false,lingua:'Italiano',linguaAltro:'',layout:'Standard',tensione:'',tensioneAltro:'',freq:'',sel:[],cname:null,open:false});
   setRO();save();rCfg()}
 function applyFixed(){
   if(view||cur.open===false)return false;let ch=false;
@@ -582,14 +588,15 @@ $('#ot').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
 $('#ot').ondblclick=e=>{const tr=e.target.closest('tr[data-r]');if(tr&&!e.target.closest('button'))goto(tr.dataset.k,()=>openRO(+tr.dataset.r))};
 $('#oClose').onclick=()=>$('#dopen').close();
 $('#bOpenD').onclick=()=>{$('#qo').value='';rOpen();$('#dopen').showModal()};
-const COLS=['N. riga','Rif.OI','N. opzione','Sigla opz.','Rev.','Descrizione','Descrizione PE2','Note opzione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'];
+const xr=(a,r)=>{if(isW(r))a.red=1;return a};
+const COLS=['N. riga','Rif.OI','N. opzione','Sigla opz.','Rev.','Descrizione','Descrizione PE2','Note opzione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'];
 function rows(){const g=getOut(),m=g.meta;
   return[['LISTA OPZIONI ELETTRICHE'],['Macchina:',m.macchina],['Matricola:',m.matricola],['Progetto:',m.progetto],['Aggiornamento:',m.data],['Norma:',NL[m.norma]],
-  ['Cliente:',m.cliente],['Sede sociale:',m.sede],['Destinazione:',m.dest],['Ricambi elettrici standard:',yn(m.rsStd)],['Ricambi elettrici 4000h:',yn(m.rs4000)],['Lingua targhe:',lgt(m)],['Layout impianto:',m.layout],['Tensione linea:',tent(m)],[],COLS,
-  ...g.rows.map((r,i)=>[i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm])]}
+  ['Cliente:',m.cliente],['Sede sociale:',m.sede],['Destinazione:',m.dest],['Ricambi elettrici standard:',yn(m.rsStd)],['Ricambi elettrici 4000h:',yn(m.rs4000)],['Lingua targhe:',lgt(m)],['Layout impianto:',m.layout],['Tensione linea:',tent(m)],['Frequenza:',m.freq||''],[],COLS,
+  ...g.rows.map((r,i)=>xr([i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm,''],r))]}
 $('#bCsv').onclick=()=>{
   const t=rows().map(r=>r.map(c=>{if(c&&c.t!==undefined)return'="'+c.t+'"';c=String(c==null?'':c);return/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
-  dl((getOut().meta.macchina+'_'+(getOut().meta.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.csv','\ufeff'+t,'text/csv;charset=utf-8')};
+  dl(fBase(getOut().meta)+'.csv','\ufeff'+t,'text/csv;charset=utf-8')};
 function crc32(b){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
 function zip(files){
   const enc=new TextEncoder(),parts=[],cd=[];let off=0;
@@ -602,7 +609,7 @@ function zip(files){
   const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function xlsxBlob(R,o){
-  o=Object.assign({hdr:7,W:[8,16,12,12,7,42,36,40,16,30,20,20],name:'Configurazione',c0:true},o||{});
+  o=Object.assign({hdr:7,W:[8,16,12,12,7,42,36,40,16,30,20,20,28],name:'Configurazione',c0:true},o||{});
   const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const L=i=>String.fromCharCode(65+i);
   const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -612,7 +619,7 @@ function xlsxBlob(R,o){
     if(!r.length){sd+='<row r="'+(ri+1)+'"/>';return}
     let cs='';
     r.forEach((v,ci)=>{
-      const ref=L(ci)+(ri+1),s=ri===hdr?3:ri>hdr?(ci===0&&o.c0?5:4):ri===0?1:ri<hdr-1?(ci===0?2:0):0,t=v&&v.t!==undefined?v.t:v;
+      const ref=L(ci)+(ri+1),s=ri===hdr?3:ri>hdr?(ci===0&&o.c0?5:4)+(r.red?2:0):ri===0?1:ri<hdr-1?(ci===0?2:0):0,t=v&&v.t!==undefined?v.t:v;
       if(t==null||t==='')cs+=s?'<c r="'+ref+'" s="'+s+'"/>':'';
       else if(typeof t==='number')cs+='<c r="'+ref+'" s="'+s+'"><v>'+t+'</v></c>';
       else cs+='<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+X(t)+'</t></is></c>'});
@@ -624,15 +631,17 @@ function xlsxBlob(R,o){
    +'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'};
   const sheet=build(R,o);
   const styles=HD+'<styleSheet xmlns="'+NS+'"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-   +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill></fills>'
+   +'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE4E4"/><bgColor indexed="64"/></patternFill></fill></fills>'
    +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border></borders>'
-   +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'
+   +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">'
    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
    +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
    +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
    +'<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
+   +'<xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+   +'<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
    +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const ct=HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+(o.G?'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':'')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
   const PR='http://schemas.openxmlformats.org/package/2006/relationships';
@@ -650,9 +659,10 @@ $('#bCad').onclick=()=>{
   if(!L.length){toast('Nessuna sigla da esportare');return}
   dl('Sigle'+catTag()+'_'+stamp()+'.ubic',utf16(L.map(o=>'U;+'+cl(o.sig)+';'+cl(o.desc).toUpperCase()+';;;;-1;;1;0\r\n').join('')),'application/octet-stream')};
 $('#bXlsx').onclick=()=>{const m=getOut().meta,R=rows();
-  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.xlsx',xlsxBlob(R,{hdr:R.findIndex(r=>r[0]==='N. riga')}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
-$('#bPrint').onclick=()=>{const g=getOut();printDoc(pg1(g,'Configurazione')+(g.rows.length?'<div class="pg2">'+opHtml(g)+'</div>':''))};
-function genData(m){return[['Modello',m.macchina||''],['Matricola',m.matricola||''],['Progetto',m.progetto||''],['Aggiornamento',m.data||''],['Norma',NL[m.norma]||''],['Nome cliente',m.cliente||''],['Sede sociale',m.sede||''],['Destinazione',m.dest||''],['Ricambi elettrici standard',yn(m.rsStd)],['Ricambi elettrici 4000h',yn(m.rs4000)],['Lingua targhe',lgt(m)],['Layout impianto',m.layout||''],['Tensione linea',tent(m)]].map(([k,v])=>[k,String(v==null?'':v)])}
+  dl(fBase(m)+'.xlsx',xlsxBlob(R,{hdr:R.findIndex(r=>r[0]==='N. riga')}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+const fBase=m=>((m.matricola||'config')+'_'+m.macchina).replace(/[^\w.-]+/g,'_');
+$('#bPrint').onclick=()=>{const g=getOut();printDoc(pg1(g,'Configurazione')+(g.rows.length?'<div class="pg2">'+opHtml(g)+'</div>':''),fBase(g.meta))};
+function genData(m){return[['Modello',m.macchina||''],['Matricola',m.matricola||''],['Progetto',m.progetto||''],['Aggiornamento',m.data||''],['Norma',NL[m.norma]||''],['Nome cliente',m.cliente||''],['Sede sociale',m.sede||''],['Destinazione',m.dest||''],['Ricambi elettrici standard',yn(m.rsStd)],['Ricambi elettrici 4000h',yn(m.rs4000)],['Lingua targhe',lgt(m)],['Layout impianto',m.layout||''],['Tensione linea',tent(m)],['Frequenza',m.freq||'']].map(([k,v])=>[k,String(v==null?'':v)])}
 function pg1(g,title){const m=g.meta;
   return'<h2>'+title+' · '+esc(m.macchina)+'</h2><table class="gen"><tr><th colspan="2">Dati generali della configurazione</th></tr>'+genData(m).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('')+'</table>'
    +'<p class="cnt">Opzioni selezionate: '+g.rows.length+'</p>'+g.W.map(w=>'<p>⚠ '+esc(w)+'</p>').join('')+(g.ro&&g.rows.some(r=>r.stt)?'<p>⚠ '+esc(sumStt(g.rows))+'</p>':'')}
@@ -660,32 +670,32 @@ function opHtml(g){const m=g.meta,R=g.rows,ro=g.ro,
   w=['13mm','22mm','17mm','22mm','12mm','','21mm','32mm','29mm','29mm'].concat(ro?['38mm']:[]),
   b=['N. riga','Rif.OI','N. opz.','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina'].concat(ro?['Catalogo']:[]);
   return'<h3>Lista opzioni · '+esc(m.macchina)+' · Matr. '+esc(m.matricola||'—')+' · Progetto '+esc(m.progetto||'—')+'</h3><table class="opl"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
-   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd"')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(ro?'<td>'+(r.stt?'⚠ '+esc(r.stt):'✓')+'</td>':'')+'</tr>').join('')+'</tbody></table>'}
-function printDoc(html){$('#chk').innerHTML=html;document.body.classList.add('chk');
-  const done=()=>{document.body.classList.remove('chk');window.removeEventListener('afterprint',done)};
+   +R.map((r,i)=>'<tr'+(isW(r)?' class="nd"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td>'+(ro?'<td>'+(r.stt?'⚠ '+esc(r.stt):'✓')+'</td>':'')+'</tr>').join('')+'</tbody></table>'}
+function printDoc(html,name){$('#chk').innerHTML=html;document.body.classList.add('chk');
+  const t0=document.title;if(name)document.title=name;
+  const done=()=>{document.body.classList.remove('chk');document.title=t0;window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);window.print()}
 function chkHtml(){
   const g=getOut(),R=g.rows,b=['Presente','N. riga','Rif.OI','N. opz.','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
   w=['27mm','13mm','21mm','17mm','18mm','10.5mm','','19mm','28mm','28mm','28mm','22mm'];
   return pg1(g,'Lista di controllo')+'<div class="pg2"><h3>Lista di controllo · '+esc(g.meta.macchina)+' · Matr. '+esc(g.meta.matricola||'—')+'</h3>'
    +'<table class="ck"><colgroup>'+w.map(x=>'<col'+(x?' style="width:'+x+'"':'')+'>').join('')+'</colgroup><thead><tr>'+b.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
-   +R.map((r,i)=>'<tr'+(r.code?'':' class="nd"')+'><td class="yn"><span class="bx"></span>Sì<span class="bx"></span>No</td><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td><td></td></tr>').join('')
+   +R.map((r,i)=>'<tr'+(isW(r)?' class="nd"':'')+'><td class="yn"><span class="bx"></span>Sì<span class="bx"></span>No</td><td>'+(i+1)+'</td><td>'+esc(r.oi||'')+'</td><td>'+esc(r.opz)+'</td><td>'+esc(r.sig)+'</td><td>'+esc(r.rev||'')+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.utm||'')+'</td><td>'+esc(r.dutm||'')+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.dm)+'</td><td></td></tr>').join('')
    +'</tbody></table></div>'}
-const GEN=(m)=>({R:[['DATI GENERALI'],[],['Dato','Valore'],...genData(m)],name:'Dati generali',o:{hdr:2,W:[34,60],c0:false,nf:true}});
+const warns=g=>g.W.concat(g.ro&&g.rows.some(r=>r.stt)?[sumStt(g.rows)]:[]);
+const GEN=(g)=>{const A=warns(g);return{R:[['DATI GENERALI'],[],['Dato','Valore'],...genData(g.meta),[],['AVVISI'],...(A.length?A.map((w,i)=>['Avviso '+(i+1),w]):[['','Nessun avviso']])],name:'Dati generali',o:{hdr:2,W:[34,60],c0:false,nf:true}}};
 $('#bXlsx').onclick=()=>{const g=getOut(),m=g.meta;
-  const O=[['LISTA OPZIONI ELETTRICHE · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],COLS,...g.rows.map((r,i)=>[i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm])];
-  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'.xlsx',xlsxBlob(O,{hdr:2,name:'Lista opzioni',G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+  const O=[['LISTA OPZIONI ELETTRICHE · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],COLS,...g.rows.map((r,i)=>xr([i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm,''],r))];
+  dl(fBase(m)+'.xlsx',xlsxBlob(O,{hdr:2,name:'Lista opzioni',G:GEN(g)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
 $('#bChkX').onclick=()=>{
   const g=getOut();if(!g.rows.length){toast('Nessuna opzione selezionata');return}
   const m=g.meta;
-  const O=[['LISTA DI CONTROLLO · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],['Presente','N. riga','Rif.OI','N. opzione','Sigla opz.','Rev.','Descrizione','Codice UTM','Descrizione UTM','Distinta neutra','Distinta macchina','Note'],
-    ...g.rows.map((r,i)=>['',i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.utm||'',r.dutm||'',r.code,r.dm,''])];
-  dl((m.macchina+'_'+(m.matricola||'config')).replace(/[^\w.-]+/g,'_')+'_controllo.xlsx',xlsxBlob(O,{hdr:2,W:[11,8,16,11,12,6,40,14,32,20,20,28],name:'Lista di controllo',ht:30,dv:true,G:GEN(m)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
+  const O=[['LISTA DI CONTROLLO · '+m.macchina+(m.matricola?' · Matr. '+m.matricola:'')],[],['Presente',...COLS],
+    ...g.rows.map((r,i)=>xr(['',i+1,r.oi||'',{t:r.opz},r.sig,{t:r.rev||''},r.desc,r.pe2,r.note,r.utm||'',r.dutm||'',r.code,r.dm,''],r))];
+  dl(fBase(m)+'_controllo.xlsx',xlsxBlob(O,{hdr:2,W:[11,8,16,11,12,6,40,36,40,14,32,20,20,28],name:'Lista di controllo',ht:30,dv:true,G:GEN(g)}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')};
 $('#bChk').onclick=()=>{
   if(!getOut().rows.length){toast('Nessuna opzione selezionata');return}
-  $('#chk').innerHTML=chkHtml();document.body.classList.add('chk');
-  const done=()=>{document.body.classList.remove('chk');window.removeEventListener('afterprint',done)};
-  window.addEventListener('afterprint',done);window.print()};
+  printDoc(chkHtml(),fBase(getOut().meta)+'_controllo')};
 
 /* ---- catalogo ---- */
 let lastL=[],ins=null;
